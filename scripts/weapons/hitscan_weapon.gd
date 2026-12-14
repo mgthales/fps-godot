@@ -31,12 +31,14 @@ func fire() -> void:
     if not can_fire or reloading or (is_instance_valid(player) and player.get("is_dead")):
         return
     if ammo_in_magazine <= 0:
+        SoundManager.play_sound("empty")
         reload_weapon()
         return
 
     ammo_in_magazine -= 1
     can_fire = false
     _update_hud()
+    SoundManager.play_sound("gunshot")
 
     var origin := camera.global_position
     var direction := -camera.global_transform.basis.z
@@ -50,7 +52,6 @@ func fire() -> void:
             var shot_damage := damage
             var impact: Vector3 = hit.get("position", Vector3.ZERO)
 
-            # Acerto na região da cabeça causa dano crítico.
             if collider.is_in_group("enemies"):
                 var impact_height := impact.y - (collider as Node3D).global_position.y
                 if impact_height >= 1.58:
@@ -69,6 +70,8 @@ func reload_weapon() -> void:
         return
 
     reloading = true
+    SoundManager.play_sound("reload")
+    _update_hud()
     await get_tree().create_timer(1.5).timeout
     if not is_inside_tree() or (is_instance_valid(player) and player.get("is_dead")):
         reloading = false
