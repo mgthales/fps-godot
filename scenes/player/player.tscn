@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/weapons/hitscan_weapon.gd" id="2_weapon"]
@@ -20,6 +20,72 @@ position = Vector3(0, 1.62, 0)
 [node name="Camera3D" type="Camera3D" parent="Head"]
 current = true
 fov = 85.0
+
+[sub_resource type="BoxMesh" id="Box_receiver"]
+size = Vector3(0.22, 0.17, 0.52)
+
+[sub_resource type="BoxMesh" id="Box_handguard"]
+size = Vector3(0.19, 0.15, 0.48)
+
+[sub_resource type="BoxMesh" id="Box_stock"]
+size = Vector3(0.17, 0.16, 0.34)
+
+[sub_resource type="BoxMesh" id="Box_magazine"]
+size = Vector3(0.14, 0.30, 0.18)
+
+[sub_resource type="BoxMesh" id="Box_grip"]
+size = Vector3(0.12, 0.24, 0.14)
+
+[sub_resource type="CylinderMesh" id="Cylinder_barrel"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_metal"]
+albedo_color = Color(0.32, 0.35, 0.37, 1)
+metallic = 0.65
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Material_polymer"]
+albedo_color = Color(0.12, 0.14, 0.15, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_magazine"]
+albedo_color = Color(0.24, 0.25, 0.22, 1)
+roughness = 0.72
+
+[node name="WeaponModel" type="Node3D" parent="Head/Camera3D"]
+position = Vector3(0.38, -0.34, -1.0)
+
+[node name="Receiver" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+mesh = SubResource("Box_receiver")
+material_override = SubResource("Material_metal")
+
+[node name="Handguard" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+position = Vector3(0, 0.015, -0.5)
+mesh = SubResource("Box_handguard")
+material_override = SubResource("Material_polymer")
+
+[node name="Stock" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+position = Vector3(0, 0, 0.39)
+mesh = SubResource("Box_stock")
+material_override = SubResource("Material_polymer")
+
+[node name="Magazine" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+position = Vector3(0, -0.22, -0.1)
+mesh = SubResource("Box_magazine")
+material_override = SubResource("Material_magazine")
+
+[node name="Grip" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+position = Vector3(0, -0.22, 0.14)
+mesh = SubResource("Box_grip")
+material_override = SubResource("Material_polymer")
+
+[node name="Barrel" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
+position = Vector3(0, 0.015, -1.08)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("Cylinder_barrel")
+material_override = SubResource("Material_metal")
 
 [node name="Weapon" type="Node" parent="Head/Camera3D"]
 script = ExtResource("2_weapon")
