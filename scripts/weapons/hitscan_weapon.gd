@@ -14,13 +14,13 @@ var shot_count := 0
 var current_weapon := "RIFLE"
 var base_spread := 0.0015
 var sway_time := 0.0
-var base_rig_position := Vector3(0.38, -0.34, -1.0)
+var base_rig_position := Vector3(0.30, -0.40, -1.12)
 var base_rig_rotation := Vector3.ZERO
 var aiming := false
 var aim_blend := 0.0
 var normal_fov := 75.0
 var aim_fov := 52.0
-var aim_rig_position := Vector3(0.0, -0.205, -0.62)
+var aim_rig_position := Vector3(0.0, -0.30, -0.88)
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
 var muzzle_light: OmniLight3D
@@ -153,11 +153,12 @@ func _hide_muzzle_flash() -> void:
 func _play_recoil() -> void:
     if recoil_tween != null and recoil_tween.is_running():
         recoil_tween.kill()
-    weapon_rig.position = base_rig_position + Vector3(0.0, 0.035, 0.105)
+    var recoil_base := base_rig_position.lerp(aim_rig_position, aim_blend)
+    weapon_rig.position = recoil_base + Vector3(0.0, 0.035, 0.105)
     weapon_rig.rotation = Vector3(deg_to_rad(-9.0), deg_to_rad(randf_range(-1.2, 1.2)), 0.0)
     recoil_tween = create_tween()
     recoil_tween.set_parallel(true)
-    recoil_tween.tween_property(weapon_rig, "position", base_rig_position, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+    recoil_tween.tween_property(weapon_rig, "position", base_rig_position.lerp(aim_rig_position, aim_blend), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
     recoil_tween.tween_property(weapon_rig, "rotation", base_rig_rotation, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func fire() -> void:
@@ -267,7 +268,7 @@ func reload_weapon() -> void:
     reload_tween.tween_property(weapon_rig, "position", base_rig_position + Vector3(0.0, -0.2, 0.12), 0.28)
     reload_tween.parallel().tween_property(weapon_rig, "rotation", Vector3(deg_to_rad(22.0), 0.0, deg_to_rad(-8.0)), 0.28)
     reload_tween.tween_interval(0.72)
-    reload_tween.tween_property(weapon_rig, "position", base_rig_position, 0.3)
+    reload_tween.tween_property(weapon_rig, "position", base_rig_position.lerp(aim_rig_position, aim_blend), 0.3)
     reload_tween.parallel().tween_property(weapon_rig, "rotation", base_rig_rotation, 0.3)
 
     await get_tree().create_timer(1.5).timeout
@@ -306,7 +307,7 @@ func equip_weapon(weapon_id: String) -> void:
             range_meters = 120.0
             magazine_size = 30
             base_spread = 0.0015
-            weapon_rig.scale = Vector3.ONE
+            weapon_rig.scale = Vector3(0.78, 0.78, 0.78)
         "SHOTGUN":
             damage = 72.0
             fire_rate = 0.82
