@@ -1,24 +1,81 @@
 extends Node3D
 
+# Arena industrial assimetrica: tres rotas, galpao central e dois patios laterais.
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-    _build_training_arena()
+    _build_industrial_map()
 
-func _build_training_arena() -> void:
-    _add_box("Ground", Vector3(42, 0.5, 42), Vector3(0, -0.25, 0), Color(0.19, 0.21, 0.22))
-    _add_box("LeftBoundary", Vector3(1, 3, 24), Vector3(-12, 1.5, -4), Color(0.31, 0.32, 0.33))
-    _add_box("RightBoundary", Vector3(1, 3, 24), Vector3(12, 1.5, -4), Color(0.31, 0.32, 0.33))
-    _add_box("BackBoundary", Vector3(24, 3, 1), Vector3(0, 1.5, -16), Color(0.31, 0.32, 0.33))
-    _add_box("CoverA", Vector3(3, 1.6, 1), Vector3(-5, 0.8, 4), Color(0.38, 0.34, 0.28))
-    _add_box("CoverB", Vector3(1, 1.6, 4), Vector3(5, 0.8, 0), Color(0.38, 0.34, 0.28))
-    _add_box("CenterBlock", Vector3(4, 2.2, 2), Vector3(0, 1.1, -7), Color(0.28, 0.31, 0.34))
-    _add_box("SideCrateA", Vector3(1.5, 1.2, 1.5), Vector3(-8, 0.6, -8), Color(0.42, 0.32, 0.22))
-    _add_box("SideCrateB", Vector3(1.5, 1.2, 1.5), Vector3(8, 0.6, -5), Color(0.42, 0.32, 0.22))
+func _build_industrial_map() -> void:
+    # Piso e limites externos
+    _add_box("Ground", Vector3(56, 0.5, 48), Vector3(0, -0.25, 0), Color(0.16, 0.18, 0.19))
+    _add_box("WallNorth", Vector3(56, 4, 1), Vector3(0, 2, -24), Color(0.27, 0.29, 0.30))
+    _add_box("WallSouth", Vector3(56, 4, 1), Vector3(0, 2, 24), Color(0.27, 0.29, 0.30))
+    _add_box("WallWest", Vector3(1, 4, 48), Vector3(-28, 2, 0), Color(0.27, 0.29, 0.30))
+    _add_box("WallEast", Vector3(1, 4, 48), Vector3(28, 2, 0), Color(0.27, 0.29, 0.30))
 
-func _add_box(box_name: String, box_size: Vector3, box_position: Vector3, box_color: Color) -> void:
-    var body := StaticBody3D.new()
-    body.name = box_name
-    body.position = box_position
+    # Galpao central com entrada larga e saida pelos fundos.
+    _add_box("WarehouseLeft", Vector3(1, 4, 10), Vector3(-5, 2, -5), Color(0.34, 0.36, 0.36))
+    _add_box("WarehouseRight", Vector3(1, 4, 10), Vector3(5, 2, -5), Color(0.34, 0.36, 0.36))
+    _add_box("WarehouseFrontLeft", Vector3(3.5, 4, 1), Vector3(-3.25, 2, 0), Color(0.38, 0.37, 0.33))
+    _add_box("WarehouseFrontRight", Vector3(3.5, 4, 1), Vector3(3.25, 2, 0), Color(0.38, 0.37, 0.33))
+    _add_box("WarehouseLintel", Vector3(3, 1, 1), Vector3(0, 3.5, 0), Color(0.30, 0.32, 0.33))
+    _add_box("WarehouseBackLeft", Vector3(3.5, 4, 1), Vector3(-3.25, 2, -10), Color(0.34, 0.36, 0.36))
+    _add_box("WarehouseBackRight", Vector3(3.5, 4, 1), Vector3(3.25, 2, -10), Color(0.34, 0.36, 0.36))
+    _add_box("WarehouseBackLintel", Vector3(3, 1, 1), Vector3(0, 3.5, -10), Color(0.30, 0.32, 0.33))
+    _add_box("WarehousePillarA", Vector3(0.65, 3.5, 0.65), Vector3(-2.8, 1.75, -2.4), Color(0.25, 0.27, 0.28))
+    _add_box("WarehousePillarB", Vector3(0.65, 3.5, 0.65), Vector3(2.8, 1.75, -7.6), Color(0.25, 0.27, 0.28))
+    _add_box("WarehouseCrate", Vector3(2.2, 1.5, 2.0), Vector3(0, 0.75, -5), Color(0.43, 0.32, 0.21))
+
+    # Rota esquerda: patio de carga, contêineres e corredor em zigue-zague.
+    _add_box("LeftContainerA", Vector3(7, 2.8, 2.6), Vector3(-17, 1.4, -8), Color(0.22, 0.34, 0.36))
+    _add_box("LeftContainerB", Vector3(2.6, 2.8, 7), Vector3(-22, 1.4, 2), Color(0.24, 0.36, 0.37))
+    _add_box("LeftContainerC", Vector3(6, 2.8, 2.6), Vector3(-15, 1.4, 10), Color(0.29, 0.35, 0.31))
+    _add_box("LeftLowCoverA", Vector3(4, 1.15, 1.1), Vector3(-10, 0.575, -14), Color(0.42, 0.34, 0.25))
+    _add_box("LeftLowCoverB", Vector3(1.1, 1.15, 4), Vector3(-12, 0.575, 3), Color(0.42, 0.34, 0.25))
+    _add_box("LeftStack", Vector3(2.4, 1.5, 2.4), Vector3(-20, 0.75, -15), Color(0.39, 0.30, 0.21))
+
+    # Rota direita: patio aberto com abrigo, muro quebrado e cobertura alta.
+    _add_box("RightContainerA", Vector3(7, 2.8, 2.6), Vector3(17, 1.4, -8), Color(0.38, 0.29, 0.22))
+    _add_box("RightContainerB", Vector3(2.6, 2.8, 7), Vector3(22, 1.4, 2), Color(0.39, 0.31, 0.23))
+    _add_box("RightShelterPostA", Vector3(0.45, 3.2, 0.45), Vector3(12, 1.6, -14), Color(0.29, 0.30, 0.31))
+    _add_box("RightShelterPostB", Vector3(0.45, 3.2, 0.45), Vector3(20, 1.6, -14), Color(0.29, 0.30, 0.31))
+    _add_box("RightShelterRoof", Vector3(8.5, 0.35, 4), Vector3(16, 3.3, -14), Color(0.25, 0.27, 0.28))
+    _add_box("RightBrokenWallA", Vector3(4, 1.6, 0.65), Vector3(11, 0.8, 5), Color(0.36, 0.35, 0.31))
+    _add_box("RightBrokenWallB", Vector3(0.65, 1.6, 3), Vector3(15, 0.8, 6), Color(0.36, 0.35, 0.31))
+    _add_box("RightHighCover", Vector3(5, 2.2, 1.2), Vector3(21, 1.1, 13), Color(0.33, 0.34, 0.32))
+
+    # Meio do mapa: barreiras desencontradas criam duelos em varias distancias.
+    _add_box("MidCoverA", Vector3(5, 1.25, 1), Vector3(-7, 0.625, 8), Color(0.40, 0.34, 0.27))
+    _add_box("MidCoverB", Vector3(1, 1.25, 5), Vector3(7, 0.625, 11), Color(0.40, 0.34, 0.27))
+    _add_box("MidCoverC", Vector3(4, 1.8, 1.2), Vector3(0, 0.9, 15), Color(0.32, 0.34, 0.35))
+    _add_box("MidPillarA", Vector3(1.2, 2.8, 1.2), Vector3(-8, 1.4, -3), Color(0.29, 0.31, 0.32))
+    _add_box("MidPillarB", Vector3(1.2, 2.8, 1.2), Vector3(8, 1.4, -3), Color(0.29, 0.31, 0.32))
+    _add_box("MidBarricade", Vector3(6, 1.1, 0.8), Vector3(0, 0.55, -16), Color(0.40, 0.32, 0.23))
+
+    # Marcas de solo e faixas de seguranca (sem colisao).
+    _add_box("LaneMarkLeft", Vector3(0.16, 0.025, 34), Vector3(-9, 0.015, 0), Color(0.72, 0.57, 0.22), false)
+    _add_box("LaneMarkRight", Vector3(0.16, 0.025, 34), Vector3(9, 0.015, 0), Color(0.72, 0.57, 0.22), false)
+    _add_box("LoadingStripeA", Vector3(8, 0.025, 0.14), Vector3(-17, 0.018, -11), Color(0.78, 0.63, 0.24), false)
+    _add_box("LoadingStripeB", Vector3(8, 0.025, 0.14), Vector3(17, 0.018, -11), Color(0.78, 0.63, 0.24), false)
+
+    # Barris como cobertura pequena e elementos de leitura visual.
+    _add_barrel("BarrelLeftA", Vector3(-13, 0, -3), Color(0.48, 0.29, 0.16))
+    _add_barrel("BarrelLeftB", Vector3(-19, 0, 6), Color(0.48, 0.29, 0.16))
+    _add_barrel("BarrelRightA", Vector3(13, 0, -3), Color(0.43, 0.31, 0.18))
+    _add_barrel("BarrelRightB", Vector3(19, 0, 8), Color(0.43, 0.31, 0.18))
+
+func _add_box(box_name: String, box_size: Vector3, box_position: Vector3, box_color: Color, solid: bool = true) -> void:
+    var holder: Node3D
+    if solid:
+        var body := StaticBody3D.new()
+        body.name = box_name
+        body.position = box_position
+        holder = body
+    else:
+        var visual := Node3D.new()
+        visual.name = box_name
+        visual.position = box_position
+        holder = visual
 
     var mesh_instance := MeshInstance3D.new()
     var box_mesh := BoxMesh.new()
@@ -27,14 +84,42 @@ func _add_box(box_name: String, box_size: Vector3, box_position: Vector3, box_co
 
     var material := StandardMaterial3D.new()
     material.albedo_color = box_color
-    material.roughness = 0.88
+    material.roughness = 0.9
+    mesh_instance.material_override = material
+    holder.add_child(mesh_instance)
+
+    if solid:
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = box_size
+        collision.shape = shape
+        holder.add_child(collision)
+
+    add_child(holder)
+
+func _add_barrel(barrel_name: String, barrel_position: Vector3, barrel_color: Color) -> void:
+    var body := StaticBody3D.new()
+    body.name = barrel_name
+    body.position = barrel_position + Vector3(0, 0.65, 0)
+
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = 0.48
+    mesh.bottom_radius = 0.48
+    mesh.height = 1.3
+    mesh_instance.mesh = mesh
+
+    var material := StandardMaterial3D.new()
+    material.albedo_color = barrel_color
+    material.metallic = 0.35
+    material.roughness = 0.62
     mesh_instance.material_override = material
     body.add_child(mesh_instance)
 
     var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = box_size
+    var shape := CylinderShape3D.new()
+    shape.radius = 0.48
+    shape.height = 1.3
     collision.shape = shape
     body.add_child(collision)
-
     add_child(body)
