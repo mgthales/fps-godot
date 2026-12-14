@@ -7,20 +7,6 @@
 radius = 0.38
 height = 1.8
 
-[node name="Player" type="CharacterBody3D"]
-script = ExtResource("1_controller")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.9, 0)
-shape = SubResource("Capsule_player")
-
-[node name="Head" type="Node3D" parent="."]
-position = Vector3(0, 1.62, 0)
-
-[node name="Camera3D" type="Camera3D" parent="Head"]
-current = true
-fov = 85.0
-
 [sub_resource type="BoxMesh" id="Box_receiver"]
 size = Vector3(0.22, 0.17, 0.52)
 
@@ -53,6 +39,21 @@ roughness = 0.78
 [sub_resource type="StandardMaterial3D" id="Material_magazine"]
 albedo_color = Color(0.24, 0.25, 0.22, 1)
 roughness = 0.72
+
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule_player")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 1.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 85.0
 
 [node name="WeaponModel" type="Node3D" parent="Head/Camera3D"]
 position = Vector3(0.38, -0.34, -1.0)
