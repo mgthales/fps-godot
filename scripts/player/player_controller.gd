@@ -25,6 +25,7 @@ var damage_tween: Tween
 func _ready() -> void:
     health = max_health
     add_to_group("player")
+    add_to_group("team_1")
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _create_damage_overlay()
     _update_health_hud()
