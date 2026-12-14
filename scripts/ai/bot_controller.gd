@@ -14,6 +14,7 @@ enum BotState { PATROL, CHASE, ATTACK, SEEK_COVER, FLANK }
 @export_enum("Fácil", "Médio", "Difícil") var difficulty: int = 1
 
 var health: float
+var is_dead := false
 var player: CharacterBody3D
 var fire_cooldown := 1.0
 var strafe_direction := 1.0
@@ -234,6 +235,7 @@ func take_damage(amount: float) -> void:
     health = maxf(health - amount, 0.0)
     _update_health_bar()
     if health <= 0.0:
+        is_dead = true
         died.emit(self)
         queue_free()
         return
