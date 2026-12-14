@@ -4,6 +4,7 @@ extends Node3D
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _build_industrial_map()
+    _spawn_bots()
 
 func _build_industrial_map() -> void:
     # Piso e limites externos
@@ -123,3 +124,19 @@ func _add_barrel(barrel_name: String, barrel_position: Vector3, barrel_color: Co
     collision.shape = shape
     body.add_child(collision)
     add_child(body)
+
+func _spawn_bots() -> void:
+    var spawn_points := [
+        Vector3(-17, 0, -17),
+        Vector3(17, 0, -17),
+        Vector3(-22, 0, 9),
+        Vector3(22, 0, 9),
+        Vector3(0, 0, -19),
+        Vector3(-9, 0, 17)
+    ]
+    for i in range(spawn_points.size()):
+        var bot := CharacterBody3D.new()
+        bot.name = "Enemy_%02d" % (i + 1)
+        bot.set_script(load("res://scripts/ai/bot_controller.gd"))
+        add_child(bot)
+        bot.global_position = spawn_points[i]
