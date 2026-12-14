@@ -275,10 +275,12 @@ func _build_visual() -> void:
 
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
+    # A hitbox cobre também a cabeça visível do bot.
+    # Antes terminava em Y=1.8, enquanto a cabeça chegava a Y=2.05.
     shape.radius = 0.38
-    shape.height = 1.8
+    shape.height = 2.1
     collision.shape = shape
-    collision.position.y = 0.9
+    collision.position.y = 1.0
     add_child(collision)
 
     var bar_back := MeshInstance3D.new()
