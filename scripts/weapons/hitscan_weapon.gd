@@ -220,7 +220,7 @@ func _update_crosshair() -> void:
     var air_gap := 3.0 if is_instance_valid(player) and not player.is_on_floor() else 0.0
     var gap := 4.0 + movement_gap + air_gap + bloom * 5.0
     manager.call("_position_crosshair", gap)
-    root.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not bool(manager.get("round_active"))
+    root.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and bool(manager.get("round_active"))
 
 func _show_hit_marker(is_headshot: bool) -> void:
     if not is_instance_valid(hit_marker):
