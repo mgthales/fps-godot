@@ -19,11 +19,14 @@ var crouching_head_height := 1.05
 var health: float
 var is_dead := false
 var footstep_timer := 0.0
+var damage_overlay: ColorRect
+var damage_tween: Tween
 
 func _ready() -> void:
     health = max_health
     add_to_group("player")
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _create_damage_overlay()
     _update_health_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -86,10 +89,41 @@ func take_damage(amount: float) -> void:
 
     health = maxf(health - amount, 0.0)
     SoundManager.play_sound("hit")
+    _play_damage_feedback()
     _update_health_hud()
 
     if health <= 0.0:
         _die()
+
+func _create_damage_overlay() -> void:
+    var hud := get_tree().current_scene.get_node_or_null("HUD") as CanvasLayer
+    if hud == null:
+        return
+
+    damage_overlay = ColorRect.new()
+    damage_overlay.name = "DamageFeedback"
+    damage_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    damage_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    damage_overlay.color = Color(0.85, 0.015, 0.025, 0.0)
+    damage_overlay.z_index = 100
+    hud.add_child(damage_overlay)
+
+func _play_damage_feedback() -> void:
+    if not is_instance_valid(damage_overlay):
+        return
+
+    if damage_tween and damage_tween.is_running():
+        damage_tween.kill()
+
+    damage_overlay.color = Color(0.85, 0.015, 0.025, 0.34)
+    damage_tween = create_tween()
+    damage_tween.tween_property(
+        damage_overlay,
+        "color",
+        Color(0.85, 0.015, 0.025, 0.0),
+        0.42
+    ).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 
 func _die() -> void:
     if is_dead:
