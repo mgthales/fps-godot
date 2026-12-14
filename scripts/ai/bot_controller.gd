@@ -26,29 +26,19 @@ var accuracy := 0.65
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var health_bar: MeshInstance3D
 
-# Pontos posicionados junto às coberturas existentes no mapa.
 var cover_points: Array[Vector3] = [
-    Vector3(-10.0, 0.0, -11.0),
-    Vector3(-12.0, 0.0, 4.5),
-    Vector3(-19.0, 0.0, -12.0),
-    Vector3(11.0, 0.0, -11.0),
-    Vector3(20.0, 0.0, -11.0),
-    Vector3(10.0, 0.0, 5.0),
-    Vector3(15.0, 0.0, 7.5),
-    Vector3(-7.0, 0.0, 6.0),
-    Vector3(7.0, 0.0, 9.0),
-    Vector3(0.0, 0.0, 13.0)
+    Vector3(-10.0, 0.0, -11.0), Vector3(-12.0, 0.0, 4.5),
+    Vector3(-19.0, 0.0, -12.0), Vector3(11.0, 0.0, -11.0),
+    Vector3(20.0, 0.0, -11.0), Vector3(10.0, 0.0, 5.0),
+    Vector3(15.0, 0.0, 7.5), Vector3(-7.0, 0.0, 6.0),
+    Vector3(7.0, 0.0, 9.0), Vector3(0.0, 0.0, 13.0)
 ]
 
 var patrol_points: Array[Vector3] = [
-    Vector3(-18.0, 0.0, -17.0),
-    Vector3(-21.0, 0.0, 8.0),
-    Vector3(-10.0, 0.0, 16.0),
-    Vector3(0.0, 0.0, 17.0),
-    Vector3(18.0, 0.0, 10.0),
-    Vector3(21.0, 0.0, -4.0),
-    Vector3(16.0, 0.0, -17.0),
-    Vector3(0.0, 0.0, -18.0)
+    Vector3(-18.0, 0.0, -17.0), Vector3(-21.0, 0.0, 8.0),
+    Vector3(-10.0, 0.0, 16.0), Vector3(0.0, 0.0, 17.0),
+    Vector3(18.0, 0.0, 10.0), Vector3(21.0, 0.0, -4.0),
+    Vector3(16.0, 0.0, -17.0), Vector3(0.0, 0.0, -18.0)
 ]
 
 func _ready() -> void:
@@ -120,7 +110,6 @@ func _fight_player(delta: float, to_player: Vector3, distance: float) -> void:
     if distance > 0.1:
         look_at(Vector3(player.global_position.x, global_position.y, player.global_position.z), Vector3.UP)
 
-    # Alterna entre manter posição e deslocar lateralmente para dificultar a mira.
     if strafe_timer <= 0.0:
         strafe_direction = -1.0 if randf() < 0.5 else 1.0
         strafe_timer = randf_range(1.0, 2.1)
@@ -136,7 +125,6 @@ func _fight_player(delta: float, to_player: Vector3, distance: float) -> void:
     velocity.x = move_direction.x * move_speed
     velocity.z = move_direction.z * move_speed
 
-    # Em alguns ciclos tenta contornar a posição do jogador.
     if state_timer <= 0.0 and distance > 8.0:
         state = BotState.FLANK
         state_timer = randf_range(2.0, 3.5)
@@ -215,6 +203,7 @@ func _has_line_of_sight() -> bool:
 func _try_shoot() -> void:
     if not is_instance_valid(player) or randf() > accuracy:
         return
+    SoundManager.play_sound("enemy_fire", global_position + Vector3.UP * 1.3, -3.0)
     var origin := global_position + Vector3.UP * 1.35
     var target := player.global_position + Vector3.UP * 1.2
     var query := PhysicsRayQueryParameters3D.create(origin, target)
@@ -230,8 +219,6 @@ func take_damage(amount: float) -> void:
         died.emit(self)
         queue_free()
         return
-
-    # Ao ser atingido, procura uma cobertura próxima antes de voltar ao combate.
     if cover_cooldown <= 0.0 and is_instance_valid(player):
         _choose_cover()
 
@@ -275,8 +262,6 @@ func _build_visual() -> void:
 
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
-    # A hitbox cobre também a cabeça visível do bot.
-    # Antes terminava em Y=1.8, enquanto a cabeça chegava a Y=2.05.
     shape.radius = 0.38
     shape.height = 2.1
     collision.shape = shape
