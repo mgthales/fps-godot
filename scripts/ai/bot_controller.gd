@@ -294,6 +294,23 @@ func _build_visual() -> void:
     _add_bot_box("HelmetFront", Vector3(0.31, 0.075, 0.20), Vector3(0, 2.02, -0.15), armor_edge)
     _add_bot_box("FaceShield", Vector3(0.27, 0.105, 0.035), Vector3(0, 1.94, -0.194), visor_material)
     _add_bot_box("TeamPatch", Vector3(0.13, 0.12, 0.035), Vector3(-0.315, 1.49, -0.015), team_material)
+    # Identificação de equipe em áreas grandes e visíveis do uniforme.
+    _add_bot_box("LeftTeamShoulder", Vector3(0.30, 0.12, 0.34), Vector3(-0.43, 1.62, -0.015), team_material)
+    _add_bot_box("RightTeamShoulder", Vector3(0.30, 0.12, 0.34), Vector3(0.43, 1.62, -0.015), team_material)
+    _add_bot_box("TeamChestStripe", Vector3(0.39, 0.10, 0.045), Vector3(0.0, 1.57, -0.286), team_material)
+
+    # Nome da equipe flutuando acima da cabeça, sempre voltado para a câmera.
+    var team_marker := Label3D.new()
+    team_marker.name = "TeamMarker"
+    team_marker.text = "ALIADO" if team_id == 1 else "INIMIGO"
+    team_marker.position = Vector3(0.0, 2.72, 0.0)
+    team_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    team_marker.no_depth_test = true
+    team_marker.font_size = 48
+    team_marker.outline_size = 12
+    team_marker.modulate = Color(0.20, 0.62, 1.0) if team_id == 1 else Color(1.0, 0.22, 0.16)
+    team_marker.pixel_size = 0.004
+    add_child(team_marker)
     _add_bot_box("HelmetMark", Vector3(0.10, 0.045, 0.035), Vector3(0, 2.20, -0.08), team_material)
 
     # Rifle compacto visível nas mãos, apontado para a frente do bot (-Z).
