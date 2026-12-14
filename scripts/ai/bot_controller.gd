@@ -17,6 +17,7 @@ var health: float
 var is_dead := false
 var player: CharacterBody3D
 var fire_cooldown := 1.0
+var retarget_timer := 0.0
 var strafe_direction := 1.0
 var strafe_timer := 0.0
 var state: BotState = BotState.PATROL
@@ -54,21 +55,24 @@ func _ready() -> void:
     player = _find_target()
     patrol_index = randi_range(0, patrol_points.size() - 1)
 
+# Alvo mais próximo, dando preferência a quem está visível.
 func _find_target() -> CharacterBody3D:
     var opposing_team := 1 if team_id == 2 else 2
-    var candidates := get_tree().get_nodes_in_group("team_%d" % opposing_team)
     var nearest: CharacterBody3D
-    var nearest_distance := INF
-    for candidate in candidates:
-        if candidate == self or not candidate is CharacterBody3D:
+    var nearest_score := INF
+    for candidate in get_tree().get_nodes_in_group("team_%d" % opposing_team):
+        if not candidate is CharacterBody3D or not _is_alive(candidate):
             continue
-        if candidate.has_method("get") and candidate.get("is_dead") == true:
-            continue
-        var distance := global_position.distance_squared_to(candidate.global_position)
-        if distance < nearest_distance:
-            nearest_distance = distance
+        var score := global_position.distance_to(candidate.global_position)
+        if not _has_line_of_sight(candidate):
+            score += 100.0
+        if score < nearest_score:
+            nearest_score = score
             nearest = candidate as CharacterBody3D
     return nearest
+
+func _is_alive(target: Variant) -> bool:
+    return is_instance_valid(target) and target.get("is_dead") != true
 
 func _apply_difficulty() -> void:
     match difficulty:
@@ -95,8 +99,12 @@ func _physics_process(delta: float) -> void:
         _apply_gravity(delta)
         move_and_slide()
         return
-    if not is_instance_valid(player):
+    retarget_timer -= delta
+    if retarget_timer <= 0.0 or not _is_alive(player):
+        retarget_timer = randf_range(0.5, 1.0)
         player = _find_target()
+    if player == null:
+        velocity = Vector3.ZERO
         _apply_gravity(delta)
         move_and_slide()
         return
@@ -217,15 +225,15 @@ func _choose_cover() -> void:
         state_timer = 4.0
         cover_cooldown = 5.0
 
-func _has_line_of_sight() -> bool:
-    if not is_instance_valid(player):
+func _has_line_of_sight(target_body: Variant = player) -> bool:
+    if not is_instance_valid(target_body):
         return false
     var origin := global_position + Vector3.UP * 1.35
-    var target := player.global_position + Vector3.UP * 1.2
+    var target: Vector3 = target_body.global_position + Vector3.UP * 1.2
     var query := PhysicsRayQueryParameters3D.create(origin, target)
     query.exclude = [get_rid()]
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
-    return not hit.is_empty() and hit.get("collider") == player
+    return not hit.is_empty() and hit.get("collider") == target_body
 
 func _try_shoot() -> void:
     if not is_instance_valid(player) or randf() > accuracy:
@@ -240,6 +248,8 @@ func _try_shoot() -> void:
         player.take_damage(damage)
 
 func take_damage(amount: float) -> void:
+    if is_dead:
+        return
     health = maxf(health - amount, 0.0)
     _update_health_bar()
     if health <= 0.0:

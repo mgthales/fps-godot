@@ -29,7 +29,7 @@ func _ready() -> void:
 func _create_match_hud() -> void:
     var hud := get_node("HUD") as CanvasLayer
     score_label = Label.new()
-    score_label.position = Vector2(390, 58)
+    score_label.position = Vector2(490, 92)
     score_label.size = Vector2(300, 34)
     score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     score_label.add_theme_font_size_override("font_size", 22)
@@ -47,10 +47,6 @@ func _create_match_hud() -> void:
     phase_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
     phase_label.visible = false
     hud.add_child(phase_label)
-    var old_crosshair := hud.get_node_or_null("Crosshair")
-    if old_crosshair:
-        old_crosshair.visible = false
-    _create_crosshair(hud)
     _update_match_hud()
 
 
@@ -88,7 +84,7 @@ func _create_shop_menu() -> void:
     _shop_section(layout, "ARMAS PRINCIPAIS")
     _shop_button(layout, "1   SMG          $1.200     19 dano  |  35 balas", 1)
     _shop_button(layout, "2   RIFLE         $2.700     27 dano  |  30 balas", 2)
-    _shop_button(layout, "3   SHOTGUN   $1.800     72 dano  |  8 balas", 3)
+    _shop_button(layout, "3   SHOTGUN   $1.800     até 72 dano  |  8 balas", 3)
     _shop_button(layout, "4   SNIPER       $4.750     85 dano  |  5 balas", 4)
     _shop_section(layout, "SECUNDÁRIA E EQUIPAMENTO")
     _shop_button(layout, "5   PISTOLA      $500        34 dano  |  15 balas", 5)
@@ -117,35 +113,6 @@ func _shop_button(parent: VBoxContainer, caption: String, option: int) -> void:
     button.pressed.connect(func(): _purchase_option(option))
     parent.add_child(button)
 
-func _create_crosshair(hud: CanvasLayer) -> void:
-    var root := Control.new()
-    root.name = "CrosshairRoot"
-    root.set_anchors_preset(Control.PRESET_CENTER)
-    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    hud.add_child(root)
-    for piece in ["Top", "Bottom", "Left", "Right", "Dot"]:
-        var bar := ColorRect.new()
-        bar.name = piece
-        bar.color = Color(0.92, 0.96, 1.0, 0.95)
-        bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        root.add_child(bar)
-    _position_crosshair(5.0)
-
-func _position_crosshair(gap: float) -> void:
-    var root := get_node_or_null("HUD/CrosshairRoot")
-    if root == null:
-        return
-    root.get_node("Top").position = Vector2(-1, -gap - 8)
-    root.get_node("Top").size = Vector2(2, 8)
-    root.get_node("Bottom").position = Vector2(-1, gap)
-    root.get_node("Bottom").size = Vector2(2, 8)
-    root.get_node("Left").position = Vector2(-gap - 8, -1)
-    root.get_node("Left").size = Vector2(8, 2)
-    root.get_node("Right").position = Vector2(gap, -1)
-    root.get_node("Right").size = Vector2(8, 2)
-    root.get_node("Dot").position = Vector2(-1, -1)
-    root.get_node("Dot").size = Vector2(2, 2)
-
 func _open_shop() -> void:
     if round_active or not is_instance_valid(shop_panel):
         return
@@ -167,7 +134,6 @@ func _purchase_option(option: int) -> void:
         _buy_ammo()
     elif option == 7:
         _buy_armor()
-    shop_status.text = "SALDO DISPONÍVEL: $%d" % money
 
 func _update_match_hud() -> void:
     if is_instance_valid(score_label):
@@ -178,13 +144,16 @@ func _update_match_hud() -> void:
 func _prepare_round() -> void:
     round_active = false
     for bot in get_tree().get_nodes_in_group("bots"):
+        remove_child(bot)
         bot.queue_free()
     var p := get_node_or_null("Player")
     if is_instance_valid(p):
         p.set("is_dead", false)
         p.set("health", p.get("max_health"))
         p.set("armor", 0.0)
-        p.global_position = Vector3(0, 1, 12 if not side_swapped else -18)
+        p.global_position = Vector3(0, 1, 12) if not side_swapped else Vector3(4, 1, -20)
+        p.rotation.y = 0.0 if not side_swapped else PI
+        p.get_node("Head").rotation.x = 0.0
         p.velocity = Vector3.ZERO
         p.remove_from_group("team_1")
         p.remove_from_group("team_2")
@@ -192,11 +161,7 @@ func _prepare_round() -> void:
         p.call("_update_health_hud")
         var w := p.get_node_or_null("Head/Camera3D/Weapon")
         if is_instance_valid(w):
-            w.set("ammo_in_magazine", w.get("magazine_size"))
-            w.set("reserve_ammo", int(w.get("magazine_size")) * 3)
-            w.set("can_fire", true)
-            w.set("reloading", false)
-            w.call("_update_hud")
+            w.call("refill")
     _spawn_competitive_teams()
     phase_label.text = "ROUND %d  •  PREPARE-SE" % round_number
     phase_label.visible = true
@@ -280,14 +245,13 @@ func _unhandled_input(event: InputEvent) -> void:
         get_tree().reload_current_scene()
     if round_active:
         return
+    if is_instance_valid(shop_panel) and shop_panel.visible and event.keycode >= KEY_1 and event.keycode <= KEY_7:
+        _purchase_option(event.keycode - KEY_0)
     if event.keycode == KEY_B or event.keycode == KEY_ESCAPE:
         if is_instance_valid(shop_panel) and shop_panel.visible:
             _close_shop()
         else:
             _open_shop()
-
-func _shop_text() -> String:
-    return "LOJA DE ARMAS  |  ROUND %d\n1 - SMG: $1200 | 19 dano | rápida\n2 - RIFLE: $2700 | 27 dano | equilibrado\n3 - SHOTGUN: $1800 | 72 dano | curta distância\n4 - SNIPER: $4750 | 85 dano | longo alcance\n5 - PISTOLA: $500 | 34 dano | secundária\n6 - Munição: $300\n7 - Colete +50: $650\nB - Fechar loja" % round_number
 
 func _buy_weapon(option: int) -> void:
     var weapon_id := ""
@@ -311,8 +275,7 @@ func _buy_weapon(option: int) -> void:
         _:
             return
     if money < price:
-        phase_label.text = "DINHEIRO INSUFICIENTE\n%s custa $%d" % [weapon_id, price]
-        phase_label.visible = true
+        shop_status.text = "DINHEIRO INSUFICIENTE  •  %s custa $%d" % [weapon_id, price]
         return
     money -= price
     var weapon := get_node("Player/Head/Camera3D/Weapon")
@@ -323,21 +286,18 @@ func _buy_weapon(option: int) -> void:
 
 func _buy_ammo() -> void:
     if money < 300:
-        phase_label.text = "DINHEIRO INSUFICIENTE"
-        phase_label.visible = true
+        shop_status.text = "DINHEIRO INSUFICIENTE"
         return
     money -= 300
     var w := get_node("Player/Head/Camera3D/Weapon")
-    w.set("reserve_ammo", int(w.get("reserve_ammo")) + 90)
-    w.call("_update_hud")
+    w.call("add_ammo", 90)
     _update_match_hud()
     if is_instance_valid(shop_status):
         shop_status.text = "MUNIÇÃO COMPRADA  •  SALDO: $%d" % money
 
 func _buy_armor() -> void:
     if money < 650:
-        phase_label.text = "DINHEIRO INSUFICIENTE"
-        phase_label.visible = true
+        shop_status.text = "DINHEIRO INSUFICIENTE"
         return
     money -= 650
     var p := get_node("Player")
@@ -466,14 +426,14 @@ func _add_barrel(barrel_name: String, barrel_position: Vector3, barrel_color: Co
     add_child(body)
 
 func _spawn_competitive_teams() -> void:
-    var ally_positions := [Vector3(-4,0,16),Vector3(4,0,16),Vector3(-7,0,19),Vector3(7,0,19)]
+    var ally_positions := [Vector3(-4,0,16),Vector3(4,0,16),Vector3(-7,0,19),Vector3(7,0,19),Vector3(0,0,19)]
     var enemy_positions := [Vector3(-17,0,-17),Vector3(-8,0,-19),Vector3(0,0,-18),Vector3(8,0,-19),Vector3(17,0,-17)]
     var ally_team := 1 if not side_swapped else 2
     var enemy_team := 2 if not side_swapped else 1
     for i in range(4):
         _create_bot(ally_positions[i] if ally_team == 1 else enemy_positions[i], "Aliado_%02d" % (i+1), ally_team)
     for i in range(5):
-        _create_bot(enemy_positions[i] if enemy_team == 2 else ally_positions[i % 4], "Adversario_%02d" % (i+1), enemy_team)
+        _create_bot(enemy_positions[i] if enemy_team == 2 else ally_positions[i], "Adversario_%02d" % (i+1), enemy_team)
 
 func _create_bot(spawn_position: Vector3, bot_name: String, team_id: int) -> void:
     var bot := CharacterBody3D.new()

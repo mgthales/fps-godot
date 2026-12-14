@@ -19,8 +19,8 @@ func play_sound(sound_name: String, world_position: Variant = null, volume_db: f
         player.volume_db = volume_db
         player.unit_size = 8.0
         player.max_distance = 55.0
-        player.global_position = world_position
         add_child(player)
+        player.global_position = world_position
         player.finished.connect(player.queue_free)
         player.play()
     else:

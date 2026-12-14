@@ -19,6 +19,8 @@ Protótipo FPS 3D para Windows, desenvolvido em Godot 4.
 - Ctrl: agachar
 - Espaço: pular
 - Botão esquerdo: disparar
+- Botão direito (segurar): mirar
+- B: loja (fase de compra); 1–7 compram
 - R: recarregar
 - Esc: liberar/recapturar o mouse
 

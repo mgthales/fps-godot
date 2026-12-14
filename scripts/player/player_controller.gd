@@ -15,6 +15,8 @@ var armor: float = 0.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching := false
+var is_aiming := false
+var look_scale := 1.0 # ajustado pela arma conforme o zoom
 var standing_head_height := 1.62
 var crouching_head_height := 1.05
 var health: float
@@ -33,20 +35,17 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if is_dead:
-        if event is InputEventKey and event.pressed and not event.echo:
-            if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-                get_tree().reload_current_scene()
         return
 
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotate_y(-event.relative.x * mouse_sensitivity)
-        head.rotate_x(-event.relative.y * mouse_sensitivity)
+        rotate_y(-event.relative.x * mouse_sensitivity * look_scale)
+        head.rotate_x(-event.relative.y * mouse_sensitivity * look_scale)
         head.rotation.x = clamp(head.rotation.x, deg_to_rad(-88), deg_to_rad(88))
 
     if event.is_action_pressed("pause"):
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 
-    if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+    if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and not _shop_is_open():
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
@@ -66,6 +65,8 @@ func _physics_process(delta: float) -> void:
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
     var target_speed := crouch_speed if is_crouching else (sprint_speed if Input.is_action_pressed("sprint") else walk_speed)
+    if is_aiming:
+        target_speed = minf(target_speed, walk_speed * 0.6)
 
     if direction:
         velocity.x = move_toward(velocity.x, direction.x * target_speed, acceleration * delta)
@@ -84,6 +85,10 @@ func _physics_process(delta: float) -> void:
             footstep_timer = 0.34 if Input.is_action_pressed("sprint") else 0.48
     else:
         footstep_timer = 0.0
+
+func _shop_is_open() -> bool:
+    var shop := get_tree().current_scene.get_node_or_null("HUD/BuyMenu") as Control
+    return shop != null and shop.visible
 
 func take_damage(amount: float) -> void:
     if is_dead or amount <= 0.0:
@@ -138,9 +143,8 @@ func _die() -> void:
     if manager.has_method("on_player_eliminated"):
         manager.call("on_player_eliminated")
     SoundManager.play_sound("death")
-    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     if is_instance_valid(health_label):
-        health_label.text = "VOCÊ FOI ELIMINADO\nPressione ENTER para reiniciar"
+        health_label.text = "VOCÊ FOI ELIMINADO\nAguarde o próximo round"
         health_label.add_theme_color_override("font_color", Color(1.0, 0.22, 0.18))
         health_label.add_theme_font_size_override("font_size", 28)
 
@@ -148,3 +152,4 @@ func _update_health_hud() -> void:
     if is_instance_valid(health_label):
         health_label.text = "VIDA  %d / %d" % [int(health), int(max_health)]
         health_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
+        health_label.add_theme_font_size_override("font_size", 22)
