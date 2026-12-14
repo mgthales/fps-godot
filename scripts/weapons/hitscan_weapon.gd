@@ -12,7 +12,7 @@ var reloading := false
 var bloom := 0.0
 var shot_count := 0
 var sway_time := 0.0
-var base_rig_position := Vector3(0.23, -0.22, -0.75)
+var base_rig_position := Vector3(0.38, -0.34, -1.0)
 var base_rig_rotation := Vector3.ZERO
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
@@ -49,32 +49,14 @@ func _process(delta: float) -> void:
         reload_weapon()
 
 func _build_weapon_model() -> void:
-    # Viewmodel preso diretamente à câmera para permanecer sempre no campo de visão.
-    weapon_rig = Node3D.new()
-    weapon_rig.name = "AssaultRifleViewModel"
-    camera.add_child(weapon_rig)
-    weapon_rig.position = Vector3(0.38, -0.34, -0.95)
-    weapon_rig.rotation = Vector3.ZERO
-    weapon_rig.scale = Vector3.ONE
+    # O modelo principal fica declarado na cena do jogador, não é criado em runtime.
+    weapon_rig = camera.get_node_or_null("WeaponModel") as Node3D
+    if weapon_rig == null:
+        push_error("WeaponModel não encontrado como filho da Camera3D.")
+        return
+
+    weapon_rig.position = base_rig_position
     weapon_rig.visible = true
-
-    var metal := _make_material(Color(0.24, 0.27, 0.29), 0.72, 0.35)
-    var dark := _make_material(Color(0.075, 0.085, 0.09), 0.15, 0.72)
-    var polymer := _make_material(Color(0.13, 0.14, 0.13), 0.0, 0.85)
-    var detail := _make_material(Color(0.48, 0.32, 0.12), 0.25, 0.55)
-
-    # Corpo central, com o cano apontando para o centro da tela.
-    _add_box_part("Receiver", Vector3(0.19, 0.17, 0.52), Vector3(0.0, 0.0, -0.12), metal)
-    _add_box_part("Handguard", Vector3(0.18, 0.16, 0.48), Vector3(0.0, 0.015, -0.58), polymer)
-    _add_box_part("Stock", Vector3(0.16, 0.17, 0.34), Vector3(0.0, 0.0, 0.34), polymer)
-    _add_box_part("StockPad", Vector3(0.18, 0.20, 0.06), Vector3(0.0, 0.0, 0.53), dark)
-    _add_box_part("Magazine", Vector3(0.14, 0.32, 0.19), Vector3(0.0, -0.25, -0.12), dark, Vector3(deg_to_rad(-8.0), 0.0, 0.0))
-    _add_box_part("MagazineBase", Vector3(0.15, 0.045, 0.20), Vector3(0.0, -0.42, -0.12), detail)
-    _add_box_part("Grip", Vector3(0.12, 0.25, 0.15), Vector3(0.0, -0.23, 0.13), polymer, Vector3(deg_to_rad(-12.0), 0.0, 0.0))
-    _add_cylinder_part("Barrel", 0.045, 0.55, Vector3(0.0, 0.015, -1.08), metal)
-    _add_cylinder_part("Muzzle", 0.065, 0.12, Vector3(0.0, 0.015, -1.40), dark)
-    _add_box_part("TopRail", Vector3(0.08, 0.035, 0.72), Vector3(0.0, 0.11, -0.42), dark)
-    _add_box_part("Sight", Vector3(0.14, 0.13, 0.20), Vector3(0.0, 0.20, -0.36), detail)
 
     muzzle_flash = MeshInstance3D.new()
     muzzle_flash.name = "MuzzleFlash"
@@ -82,7 +64,7 @@ func _build_weapon_model() -> void:
     flash_mesh.radius = 0.11
     flash_mesh.height = 0.22
     muzzle_flash.mesh = flash_mesh
-    muzzle_flash.position = Vector3(0.0, 0.015, -1.49)
+    muzzle_flash.position = Vector3(0.0, 0.015, -1.55)
     var flash_material := StandardMaterial3D.new()
     flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     flash_material.albedo_color = Color(1.0, 0.68, 0.22)
@@ -94,7 +76,7 @@ func _build_weapon_model() -> void:
     weapon_rig.add_child(muzzle_flash)
 
     muzzle_light = OmniLight3D.new()
-    muzzle_light.position = Vector3(0.0, 0.015, -1.45)
+    muzzle_light.position = Vector3(0.0, 0.015, -1.52)
     muzzle_light.light_color = Color(1.0, 0.58, 0.24)
     muzzle_light.light_energy = 2.2
     muzzle_light.omni_range = 4.0
