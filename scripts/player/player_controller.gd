@@ -14,9 +14,14 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching := false
 var standing_head_height := 1.62
 var crouching_head_height := 1.05
+var health: float = 100.0
+var is_dead := false
+@onready var health_label: Label = get_tree().current_scene.get_node_or_null("HUD/Health")
 
 func _ready() -> void:
+    add_to_group("player")
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _update_health_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -49,3 +54,18 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
 
     move_and_slide()
+
+func take_damage(amount: float) -> void:
+    if is_dead:
+        return
+    health = maxf(health - amount, 0.0)
+    _update_health_hud()
+    if health <= 0.0:
+        is_dead = true
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+        if is_instance_valid(health_label):
+            health_label.text = "VOCÊ FOI ELIMINADO — reinicie a partida"
+
+func _update_health_hud() -> void:
+    if is_instance_valid(health_label):
+        health_label.text = "VIDA  %d" % int(health)
