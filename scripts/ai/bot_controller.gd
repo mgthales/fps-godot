@@ -49,6 +49,8 @@ func _ready() -> void:
     _build_visual()
     add_to_group("team_%d" % team_id)
     add_to_group("bots")
+    if team_id == 2:
+        add_to_group("enemies")
     player = _find_target()
     patrol_index = randi_range(0, patrol_points.size() - 1)
 
