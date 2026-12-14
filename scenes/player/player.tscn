@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/weapons/hitscan_weapon.gd" id="2_weapon"]
@@ -73,7 +73,7 @@ roughness = 0.12
 transparency = 1
 
 [sub_resource type="StandardMaterial3D" id="Material_red_dot"]
-shading_mode = unshaded
+shading_mode = 1
 albedo_color = Color(1, 0.08, 0.035, 1)
 emission_enabled = true
 emission = Color(1, 0.025, 0.01, 1)
