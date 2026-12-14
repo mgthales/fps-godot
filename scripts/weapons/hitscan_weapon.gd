@@ -54,8 +54,6 @@ func _process(delta: float) -> void:
     aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 9.0)
     camera.fov = lerpf(normal_fov, aim_fov, aim_blend)
     bloom = move_toward(bloom, 0.0, delta * (2.8 if aiming else 1.8))
-    if is_instance_valid(weapon_rig) and (recoil_tween == null or not recoil_tween.is_running()):
-        weapon_rig.position = weapon_rig.position.lerp(base_rig_position.lerp(aim_rig_position, aim_blend), minf(delta * 14.0, 1.0))
     _update_crosshair()
 
     if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire"):
@@ -138,7 +136,7 @@ func _update_weapon_sway(delta: float) -> void:
     var movement_factor := clampf(speed / 8.0, 0.0, 1.0)
     var bob := Vector3(sin(sway_time) * 0.012, absf(cos(sway_time)) * 0.012, 0.0) * movement_factor
     if recoil_tween == null or not recoil_tween.is_running():
-        weapon_rig.position = base_rig_position + bob
+        weapon_rig.position = base_rig_position.lerp(aim_rig_position, aim_blend) + bob
         weapon_rig.rotation = base_rig_rotation
 
 func _play_muzzle_flash() -> void:
