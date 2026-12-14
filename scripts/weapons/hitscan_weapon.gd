@@ -20,7 +20,7 @@ var aiming := false
 var aim_blend := 0.0
 var normal_fov := 75.0
 var aim_fov := 52.0
-var aim_rig_position := Vector3(0.10, -0.245, -0.72)
+var aim_rig_position := Vector3(0.0, -0.205, -0.62)
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
 var muzzle_light: OmniLight3D
