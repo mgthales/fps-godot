@@ -33,7 +33,7 @@ offset_top = 24.0
 offset_right = 650.0
 offset_bottom = 110.0
 theme_override_font_sizes/font_size = 18
-text = "FPS TÁTICO | WASD mover | Shift correr | Ctrl agachar\nMouse mirar | Espaço pular | Clique atirar | R recarregar"
+text = "COMPETITIVO 5x5 | AZUL: VOCÊ + 4 ALIADOS  |  VERMELHO: 5 ADVERSÁRIOS\nWASD mover | Shift correr | Ctrl agachar | Mouse mirar | Clique atirar | R recarregar"
 
 [node name="Health" type="Label" parent="HUD"]
 offset_left = 24.0
