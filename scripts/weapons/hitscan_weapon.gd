@@ -189,7 +189,7 @@ func fire() -> void:
         movement_spread = clampf(speed / 8.0, 0.0, 1.0) * 0.009
         if not player.is_on_floor():
             movement_spread += 0.012
-        if player.is_crouching:
+        if player.get("is_crouching"):
             movement_spread *= 0.55
 
     var spread := 0.0015 + movement_spread + bloom * 0.004
