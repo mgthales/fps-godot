@@ -1,0 +1,65 @@
+extends Node
+
+@export var magazine_size: int = 30
+@export var reserve_ammo: int = 90
+@export var damage: float = 25.0
+@export var fire_rate: float = 0.11
+@export var range_meters: float = 120.0
+
+var ammo_in_magazine: int
+var can_fire := true
+var reloading := false
+
+@onready var camera: Camera3D = get_parent() as Camera3D
+@onready var ammo_label: Label = get_tree().current_scene.get_node_or_null("HUD/Ammo")
+
+func _ready() -> void:
+    ammo_in_magazine = magazine_size
+    _update_hud()
+
+func _process(_delta: float) -> void:
+    if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire"):
+        fire()
+    if Input.is_action_just_pressed("reload"):
+        reload_weapon()
+
+func fire() -> void:
+    if not can_fire or reloading:
+        return
+    if ammo_in_magazine <= 0:
+        reload_weapon()
+        return
+
+    ammo_in_magazine -= 1
+    can_fire = false
+    _update_hud()
+
+    var origin := camera.global_position
+    var direction := -camera.global_transform.basis.z
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * range_meters)
+    query.exclude = [camera.get_parent().get_parent().get_rid()]
+    var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+
+    if not hit.is_empty():
+        var collider: Object = hit.get("collider")
+        if collider and collider.has_method("take_damage"):
+            collider.take_damage(damage)
+
+    await get_tree().create_timer(fire_rate).timeout
+    can_fire = true
+
+func reload_weapon() -> void:
+    if reloading or ammo_in_magazine == magazine_size or reserve_ammo <= 0:
+        return
+    reloading = true
+    await get_tree().create_timer(1.5).timeout
+    var needed := magazine_size - ammo_in_magazine
+    var loaded: int = min(needed, reserve_ammo)
+    ammo_in_magazine += loaded
+    reserve_ammo -= loaded
+    reloading = false
+    _update_hud()
+
+func _update_hud() -> void:
+    if is_instance_valid(ammo_label):
+        ammo_label.text = "MUNIÇÃO  %d / %d%s" % [ammo_in_magazine, reserve_ammo, "  (RECARREGANDO)" if reloading else ""]
