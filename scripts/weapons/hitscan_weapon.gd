@@ -46,6 +46,7 @@ func _process(delta: float) -> void:
         _update_weapon_sway(delta)
 
     bloom = move_toward(bloom, 0.0, delta * 1.8)
+    _update_crosshair()
 
     if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire"):
         fire()
@@ -206,6 +207,20 @@ func fire() -> void:
 
     await get_tree().create_timer(fire_rate).timeout
     can_fire = true
+
+func _update_crosshair() -> void:
+    var manager := get_tree().current_scene
+    var root := manager.get_node_or_null("HUD/CrosshairRoot")
+    if root == null:
+        return
+    var speed := 0.0
+    if is_instance_valid(player):
+        speed = Vector2(player.velocity.x, player.velocity.z).length()
+    var movement_gap := clampf(speed / 8.0, 0.0, 1.0) * 5.0
+    var air_gap := 3.0 if is_instance_valid(player) and not player.is_on_floor() else 0.0
+    var gap := 4.0 + movement_gap + air_gap + bloom * 5.0
+    manager.call("_position_crosshair", gap)
+    root.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not bool(manager.get("round_active"))
 
 func _show_hit_marker(is_headshot: bool) -> void:
     if not is_instance_valid(hit_marker):
