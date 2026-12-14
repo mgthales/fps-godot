@@ -18,6 +18,7 @@ var standing_head_height := 1.62
 var crouching_head_height := 1.05
 var health: float
 var is_dead := false
+var footstep_timer := 0.0
 
 func _ready() -> void:
     health = max_health
@@ -52,6 +53,7 @@ func _physics_process(delta: float) -> void:
         velocity.y -= gravity * delta
     elif Input.is_action_just_pressed("jump") and not is_crouching:
         velocity.y = jump_velocity
+        SoundManager.play_sound("jump")
 
     is_crouching = Input.is_action_pressed("crouch")
     head.position.y = move_toward(head.position.y, crouching_head_height if is_crouching else standing_head_height, 5.0 * delta)
@@ -69,11 +71,21 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
 
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    if is_on_floor() and horizontal_speed > 0.8:
+        footstep_timer -= delta
+        if footstep_timer <= 0.0:
+            SoundManager.play_sound("footstep", global_position, -8.0)
+            footstep_timer = 0.34 if Input.is_action_pressed("sprint") else 0.48
+    else:
+        footstep_timer = 0.0
+
 func take_damage(amount: float) -> void:
     if is_dead or amount <= 0.0:
         return
 
     health = maxf(health - amount, 0.0)
+    SoundManager.play_sound("hit")
     _update_health_hud()
 
     if health <= 0.0:
@@ -84,6 +96,7 @@ func _die() -> void:
         return
     is_dead = true
     velocity = Vector3.ZERO
+    SoundManager.play_sound("death")
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     if is_instance_valid(health_label):
         health_label.text = "VOCÊ FOI ELIMINADO\nPressione ENTER para reiniciar"
