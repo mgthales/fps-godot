@@ -33,7 +33,7 @@ offset_top = 24.0
 offset_right = 650.0
 offset_bottom = 110.0
 theme_override_font_sizes/font_size = 18
-text = "FPS PROTOTYPE | WASD mover | Shift correr | Ctrl agachar\nMouse mirar | Espaço pular | Clique atirar | R recarregar"
+text = "FPS TÁTICO | WASD mover | Shift correr | Ctrl agachar\nMouse mirar | Espaço pular | Clique atirar | R recarregar"
 
 [node name="Health" type="Label" parent="HUD"]
 offset_left = 24.0
@@ -57,6 +57,22 @@ text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 28
+
+[node name="HitMarker" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -13.0
+offset_top = -18.0
+offset_right = 13.0
+offset_bottom = 18.0
+text = "✕"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 25
 
 [node name="Ammo" type="Label" parent="HUD"]
 anchors_preset = 2
