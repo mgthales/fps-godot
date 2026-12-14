@@ -1,0 +1,15 @@
+6d3b77f294a95ad2bb592a87da89201d
+::res://::1797273698
+README.md::TextFile::-1::1797273162::0::1::::<><><>0<>0<><>::
+::res://scenes/::1797273162
+::res://scenes/main/::1797273162
+main.tscn::PackedScene::-1::1797273162::0::1::::<><><>0<>0<><>::res://scenes/player/player.tscn<>res://scripts/core/game_manager.gd
+::res://scenes/player/::1797273162
+player.tscn::PackedScene::-1::1797273162::0::1::::<><><>0<>0<><>::res://scripts/player/player_controller.gd<>res://scripts/weapons/hitscan_weapon.gd
+::res://scripts/::1797273162
+::res://scripts/core/::1797273500
+game_manager.gd::GDScript::4094799268491632029::1797273500::0::1::::<>Node3D<><>0<>0<><>::
+::res://scripts/player/::1797273214
+player_controller.gd::GDScript::4655327244999480671::1797273162::0::1::::<>CharacterBody3D<><>0<>0<><>::
+::res://scripts/weapons/::1797273214
+hitscan_weapon.gd::GDScript::4271667614838939438::1797273162::0::1::::<>Node<><>0<>0<><>::

@@ -1,0 +1,5 @@
+res://scenes/main/main.tscn
+res://scripts/core/game_manager.gd
+res://scripts/player/player_controller.gd
+res://scripts/ai/bot_controller.gd
+res://scripts/weapons/hitscan_weapon.gd
