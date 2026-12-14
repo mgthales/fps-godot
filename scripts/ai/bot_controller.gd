@@ -299,18 +299,7 @@ func _build_visual() -> void:
     _add_bot_box("RightTeamShoulder", Vector3(0.30, 0.12, 0.34), Vector3(0.43, 1.62, -0.015), team_material)
     _add_bot_box("TeamChestStripe", Vector3(0.39, 0.10, 0.045), Vector3(0.0, 1.57, -0.286), team_material)
 
-    # Nome da equipe flutuando acima da cabeça, sempre voltado para a câmera.
-    var team_marker := Label3D.new()
-    team_marker.name = "TeamMarker"
-    team_marker.text = "ALIADO" if team_id == 1 else "INIMIGO"
-    team_marker.position = Vector3(0.0, 2.72, 0.0)
-    team_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    team_marker.no_depth_test = true
-    team_marker.font_size = 48
-    team_marker.outline_size = 12
-    team_marker.modulate = Color(0.20, 0.62, 1.0) if team_id == 1 else Color(1.0, 0.22, 0.16)
-    team_marker.pixel_size = 0.004
-    add_child(team_marker)
+    # Identificação permanece apenas nas cores do uniforme, sem elementos sobre a cabeça.
     _add_bot_box("HelmetMark", Vector3(0.10, 0.045, 0.035), Vector3(0, 2.20, -0.08), team_material)
 
     # Rifle compacto visível nas mãos, apontado para a frente do bot (-Z).
@@ -329,23 +318,6 @@ func _build_visual() -> void:
     collision.position.y = 1.0
     add_child(collision)
 
-    var bar_back := MeshInstance3D.new()
-    var back_mesh := BoxMesh.new()
-    back_mesh.size = Vector3(0.9, 0.09, 0.06)
-    bar_back.mesh = back_mesh
-    bar_back.position = Vector3(0, 2.35, 0)
-    var back_material := _bot_material(Color(0.035, 0.035, 0.035), 0.0, 0.9)
-    bar_back.material_override = back_material
-    add_child(bar_back)
-
-    health_bar = MeshInstance3D.new()
-    var bar_mesh := BoxMesh.new()
-    bar_mesh.size = Vector3(0.86, 0.055, 0.07)
-    health_bar.mesh = bar_mesh
-    health_bar.position = Vector3(0, 2.35, -0.01)
-    var health_material := _bot_material(Color(0.2, 0.85, 0.28), 0.0, 0.8)
-    health_bar.material_override = health_material
-    add_child(health_bar)
 
 func _bot_material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
