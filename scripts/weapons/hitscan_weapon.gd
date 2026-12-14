@@ -47,7 +47,17 @@ func fire() -> void:
     if not hit.is_empty():
         var collider: Object = hit.get("collider")
         if collider and collider.has_method("take_damage"):
-            collider.take_damage(damage)
+            var shot_damage := damage
+            var impact: Vector3 = hit.get("position", Vector3.ZERO)
+
+            # Acerto na região da cabeça causa dano crítico.
+            if collider.is_in_group("enemies"):
+                var impact_height := impact.y - (collider as Node3D).global_position.y
+                if impact_height >= 1.58:
+                    shot_damage *= 2.5
+                    print("HEADSHOT! Dano: ", shot_damage)
+
+            collider.take_damage(shot_damage)
 
     await get_tree().create_timer(fire_rate).timeout
     can_fire = true
