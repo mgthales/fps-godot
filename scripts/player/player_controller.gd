@@ -6,34 +6,48 @@ extends CharacterBody3D
 @export var jump_velocity: float = 7.0
 @export var mouse_sensitivity: float = 0.0022
 @export var acceleration: float = 18.0
+@export var max_health: float = 100.0
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var health_label: Label = get_tree().current_scene.get_node_or_null("HUD/Health")
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching := false
 var standing_head_height := 1.62
 var crouching_head_height := 1.05
-var health: float = 100.0
+var health: float
 var is_dead := false
-@onready var health_label: Label = get_tree().current_scene.get_node_or_null("HUD/Health")
 
 func _ready() -> void:
+    health = max_health
     add_to_group("player")
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _update_health_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
+    if is_dead:
+        if event is InputEventKey and event.pressed and not event.echo:
+            if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+                get_tree().reload_current_scene()
+        return
+
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         rotate_y(-event.relative.x * mouse_sensitivity)
         head.rotate_x(-event.relative.y * mouse_sensitivity)
         head.rotation.x = clamp(head.rotation.x, deg_to_rad(-88), deg_to_rad(88))
+
     if event.is_action_pressed("pause"):
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+
     if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
+    if is_dead:
+        velocity = Vector3.ZERO
+        return
+
     if not is_on_floor():
         velocity.y -= gravity * delta
     elif Input.is_action_just_pressed("jump") and not is_crouching:
@@ -56,16 +70,27 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
 func take_damage(amount: float) -> void:
-    if is_dead:
+    if is_dead or amount <= 0.0:
         return
+
     health = maxf(health - amount, 0.0)
     _update_health_hud()
+
     if health <= 0.0:
-        is_dead = true
-        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-        if is_instance_valid(health_label):
-            health_label.text = "VOCÊ FOI ELIMINADO — reinicie a partida"
+        _die()
+
+func _die() -> void:
+    if is_dead:
+        return
+    is_dead = true
+    velocity = Vector3.ZERO
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    if is_instance_valid(health_label):
+        health_label.text = "VOCÊ FOI ELIMINADO\nPressione ENTER para reiniciar"
+        health_label.add_theme_color_override("font_color", Color(1.0, 0.22, 0.18))
+        health_label.add_theme_font_size_override("font_size", 28)
 
 func _update_health_hud() -> void:
     if is_instance_valid(health_label):
-        health_label.text = "VIDA  %d" % int(health)
+        health_label.text = "VIDA  %d / %d" % [int(health), int(max_health)]
+        health_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
