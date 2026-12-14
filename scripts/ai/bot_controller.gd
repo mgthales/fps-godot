@@ -89,6 +89,12 @@ func _apply_difficulty() -> void:
             accuracy = 0.82
 
 func _physics_process(delta: float) -> void:
+    var match_manager := get_tree().current_scene
+    if match_manager.has_method("get") and not bool(match_manager.get("round_active")):
+        velocity = Vector3.ZERO
+        _apply_gravity(delta)
+        move_and_slide()
+        return
     if not is_instance_valid(player):
         player = _find_target()
         _apply_gravity(delta)
