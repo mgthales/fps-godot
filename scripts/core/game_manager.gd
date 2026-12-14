@@ -4,7 +4,7 @@ extends Node3D
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _build_industrial_map()
-    _spawn_bots()
+    _spawn_competitive_teams()
 
 func _build_industrial_map() -> void:
     # Piso e limites externos
@@ -125,28 +125,32 @@ func _add_barrel(barrel_name: String, barrel_position: Vector3, barrel_color: Co
     body.add_child(collision)
     add_child(body)
 
-func _spawn_bots() -> void:
-    var spawn_points := [
-        Vector3(-17, 0, -17),
-        Vector3(17, 0, -17),
-        Vector3(-22, 0, 9),
-        Vector3(22, 0, 9),
-        Vector3(0, 0, -19),
-        Vector3(-9, 0, 17)
+func _spawn_competitive_teams() -> void:
+    # Partida fixa 5x5: jogador + quatro aliados contra cinco adversários.
+    var allies := [
+        Vector3(-4.0, 0.0, 16.0),
+        Vector3(4.0, 0.0, 16.0),
+        Vector3(-7.0, 0.0, 19.0),
+        Vector3(7.0, 0.0, 19.0)
     ]
-    for i in range(spawn_points.size()):
-        _create_bot(spawn_points[i], "Enemy_%02d" % (i + 1))
+    var opponents := [
+        Vector3(-17.0, 0.0, -17.0),
+        Vector3(-8.0, 0.0, -19.0),
+        Vector3(0.0, 0.0, -18.0),
+        Vector3(8.0, 0.0, -19.0),
+        Vector3(17.0, 0.0, -17.0)
+    ]
 
-func _create_bot(spawn_position: Vector3, bot_name: String) -> void:
+    for i in range(allies.size()):
+        _create_bot(allies[i], "Aliado_%02d" % (i + 1), 1)
+
+    for i in range(opponents.size()):
+        _create_bot(opponents[i], "Adversario_%02d" % (i + 1), 2)
+
+func _create_bot(spawn_position: Vector3, bot_name: String, team_id: int) -> void:
     var bot := CharacterBody3D.new()
     bot.name = bot_name
     bot.set_script(load("res://scripts/ai/bot_controller.gd"))
-    bot.died.connect(_on_bot_died.bind(spawn_position))
+    bot.set("team_id", team_id)
     add_child(bot)
     bot.global_position = spawn_position
-
-func _on_bot_died(_bot: Node, spawn_position: Vector3) -> void:
-    # Recoloca o bot após alguns segundos, mantendo o combate ativo.
-    await get_tree().create_timer(5.0).timeout
-    if is_inside_tree():
-        _create_bot(spawn_position, "Enemy_Respawn")
