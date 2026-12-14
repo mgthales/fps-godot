@@ -14,13 +14,13 @@ var shot_count := 0
 var current_weapon := "RIFLE"
 var base_spread := 0.0015
 var sway_time := 0.0
-var base_rig_position := Vector3(0.30, -0.40, -1.12)
+var base_rig_position := Vector3(0.43, -0.47, -1.08)
 var base_rig_rotation := Vector3.ZERO
 var aiming := false
 var aim_blend := 0.0
 var normal_fov := 75.0
 var aim_fov := 52.0
-var aim_rig_position := Vector3(0.0, -0.30, -0.88)
+var aim_rig_position := Vector3(0.10, -0.34, -0.92)
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
 var muzzle_light: OmniLight3D
@@ -300,14 +300,14 @@ func equip_weapon(weapon_id: String) -> void:
             range_meters = 75.0
             magazine_size = 35
             base_spread = 0.0038
-            weapon_rig.scale = Vector3(0.92, 0.92, 0.88)
+            weapon_rig.scale = Vector3(0.94, 0.94, 0.92)
         "RIFLE":
             damage = 27.0
             fire_rate = 0.105
             range_meters = 120.0
             magazine_size = 30
             base_spread = 0.0015
-            weapon_rig.scale = Vector3(0.78, 0.78, 0.78)
+            weapon_rig.scale = Vector3(0.88, 0.88, 0.88)
         "SHOTGUN":
             damage = 72.0
             fire_rate = 0.82
