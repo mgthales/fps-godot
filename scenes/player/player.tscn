@@ -94,7 +94,8 @@ current = true
 fov = 85.0
 
 [node name="WeaponModel" type="Node3D" parent="Head/Camera3D"]
-position = Vector3(0.38, -0.34, -1.0)
+position = Vector3(0.30, -0.40, -1.12)
+scale = Vector3(0.78, 0.78, 0.78)
 
 [node name="Receiver" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
 mesh = SubResource("Box_receiver")
@@ -137,16 +138,19 @@ material_override = SubResource("Material_metal")
 [node name="OpticBody" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel"]
 position = Vector3(0, 0.205, -0.12)
 rotation = Vector3(1.5708, 0, 0)
+scale = Vector3(0.48, 0.48, 0.48)
 mesh = SubResource("Cylinder_optic")
 material_override = SubResource("Material_polymer")
 
 [node name="OpticLens" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel/OpticBody"]
 position = Vector3(0, 0, -0.112)
+scale = Vector3(0.55, 0.55, 0.55)
 mesh = SubResource("Cylinder_lens")
 material_override = SubResource("Material_glass")
 
 [node name="OpticDot" type="MeshInstance3D" parent="Head/Camera3D/WeaponModel/OpticBody"]
 position = Vector3(0, 0.018, -0.121)
+scale = Vector3(0.16, 0.16, 0.16)
 mesh = SubResource("Cylinder_lens")
 material_override = SubResource("Material_red_dot")
 
