@@ -12,19 +12,23 @@ var reloading := false
 
 @onready var camera: Camera3D = get_parent() as Camera3D
 @onready var ammo_label: Label = get_tree().current_scene.get_node_or_null("HUD/Ammo")
+@onready var player: CharacterBody3D = camera.get_parent().get_parent() as CharacterBody3D
 
 func _ready() -> void:
     ammo_in_magazine = magazine_size
     _update_hud()
 
 func _process(_delta: float) -> void:
+    if is_instance_valid(player) and player.get("is_dead"):
+        return
+
     if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire"):
         fire()
     if Input.is_action_just_pressed("reload"):
         reload_weapon()
 
 func fire() -> void:
-    if not can_fire or reloading:
+    if not can_fire or reloading or (is_instance_valid(player) and player.get("is_dead")):
         return
     if ammo_in_magazine <= 0:
         reload_weapon()
@@ -51,8 +55,15 @@ func fire() -> void:
 func reload_weapon() -> void:
     if reloading or ammo_in_magazine == magazine_size or reserve_ammo <= 0:
         return
+    if is_instance_valid(player) and player.get("is_dead"):
+        return
+
     reloading = true
     await get_tree().create_timer(1.5).timeout
+    if not is_inside_tree() or (is_instance_valid(player) and player.get("is_dead")):
+        reloading = false
+        return
+
     var needed := magazine_size - ammo_in_magazine
     var loaded: int = min(needed, reserve_ammo)
     ammo_in_magazine += loaded
