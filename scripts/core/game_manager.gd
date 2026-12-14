@@ -12,11 +12,14 @@ var round_timer: Timer
 var score_label: Label
 var economy_label: Label
 var phase_label: Label
+var shop_panel: PanelContainer
+var shop_status: Label
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _build_industrial_map()
     _create_match_hud()
+    _create_shop_menu()
     round_timer = Timer.new()
     round_timer.one_shot = true
     add_child(round_timer)
@@ -44,7 +47,128 @@ func _create_match_hud() -> void:
     phase_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
     phase_label.visible = false
     hud.add_child(phase_label)
+    var old_crosshair := hud.get_node_or_null("Crosshair")
+    if old_crosshair:
+        old_crosshair.visible = false
+    _create_crosshair(hud)
     _update_match_hud()
+
+
+func _create_shop_menu() -> void:
+    var hud := get_node("HUD") as CanvasLayer
+    shop_panel = PanelContainer.new()
+    shop_panel.name = "BuyMenu"
+    shop_panel.set_anchors_preset(Control.PRESET_CENTER)
+    shop_panel.position = Vector2(-300, -285)
+    shop_panel.custom_minimum_size = Vector2(600, 570)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.075, 0.97)
+    panel_style.border_color = Color(0.20, 0.48, 0.64)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(8)
+    panel_style.content_margin_left = 18
+    panel_style.content_margin_right = 18
+    panel_style.content_margin_top = 16
+    panel_style.content_margin_bottom = 16
+    shop_panel.add_theme_stylebox_override("panel", panel_style)
+    hud.add_child(shop_panel)
+    var layout := VBoxContainer.new()
+    layout.add_theme_constant_override("separation", 7)
+    shop_panel.add_child(layout)
+    var title := Label.new()
+    title.text = "ARSENAL  /  FASE DE COMPRA"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 25)
+    title.add_theme_color_override("font_color", Color(0.42, 0.78, 0.98))
+    layout.add_child(title)
+    shop_status = Label.new()
+    shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    shop_status.add_theme_color_override("font_color", Color(1.0, 0.82, 0.38))
+    layout.add_child(shop_status)
+    _shop_section(layout, "ARMAS PRINCIPAIS")
+    _shop_button(layout, "1   SMG          $1.200     19 dano  |  35 balas", 1)
+    _shop_button(layout, "2   RIFLE         $2.700     27 dano  |  30 balas", 2)
+    _shop_button(layout, "3   SHOTGUN   $1.800     72 dano  |  8 balas", 3)
+    _shop_button(layout, "4   SNIPER       $4.750     85 dano  |  5 balas", 4)
+    _shop_section(layout, "SECUNDÁRIA E EQUIPAMENTO")
+    _shop_button(layout, "5   PISTOLA      $500        34 dano  |  15 balas", 5)
+    _shop_button(layout, "6   MUNIÇÃO     $300        +90 reservas", 6)
+    _shop_button(layout, "7   COLETE        $650        +50 proteção", 7)
+    var close_button := Button.new()
+    close_button.text = "FECHAR LOJA  [B / ESC]"
+    close_button.custom_minimum_size.y = 38
+    close_button.pressed.connect(_close_shop)
+    layout.add_child(close_button)
+    shop_panel.visible = false
+
+func _shop_section(parent: VBoxContainer, caption: String) -> void:
+    var label := Label.new()
+    label.text = caption
+    label.add_theme_font_size_override("font_size", 14)
+    label.add_theme_color_override("font_color", Color(0.45, 0.72, 0.82))
+    parent.add_child(label)
+
+func _shop_button(parent: VBoxContainer, caption: String, option: int) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size.y = 43
+    button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    button.add_theme_font_size_override("font_size", 15)
+    button.pressed.connect(func(): _purchase_option(option))
+    parent.add_child(button)
+
+func _create_crosshair(hud: CanvasLayer) -> void:
+    var root := Control.new()
+    root.name = "CrosshairRoot"
+    root.set_anchors_preset(Control.PRESET_CENTER)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(root)
+    for piece in ["Top", "Bottom", "Left", "Right", "Dot"]:
+        var bar := ColorRect.new()
+        bar.name = piece
+        bar.color = Color(0.92, 0.96, 1.0, 0.95)
+        bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        root.add_child(bar)
+    _position_crosshair(5.0)
+
+func _position_crosshair(gap: float) -> void:
+    var root := get_node_or_null("HUD/CrosshairRoot")
+    if root == null:
+        return
+    root.get_node("Top").position = Vector2(-1, -gap - 8)
+    root.get_node("Top").size = Vector2(2, 8)
+    root.get_node("Bottom").position = Vector2(-1, gap)
+    root.get_node("Bottom").size = Vector2(2, 8)
+    root.get_node("Left").position = Vector2(-gap - 8, -1)
+    root.get_node("Left").size = Vector2(8, 2)
+    root.get_node("Right").position = Vector2(gap, -1)
+    root.get_node("Right").size = Vector2(8, 2)
+    root.get_node("Dot").position = Vector2(-1, -1)
+    root.get_node("Dot").size = Vector2(2, 2)
+
+func _open_shop() -> void:
+    if round_active or not is_instance_valid(shop_panel):
+        return
+    shop_panel.visible = true
+    shop_status.text = "SALDO DISPONÍVEL: $%d" % money
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _close_shop() -> void:
+    if is_instance_valid(shop_panel):
+        shop_panel.visible = false
+    if round_active:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _purchase_option(option: int) -> void:
+    if round_active:
+        return
+    if option <= 5:
+        _buy_weapon(option)
+    elif option == 6:
+        _buy_ammo()
+    elif option == 7:
+        _buy_armor()
+    shop_status.text = "SALDO DISPONÍVEL: $%d" % money
 
 func _update_match_hud() -> void:
     if is_instance_valid(score_label):
@@ -75,8 +199,9 @@ func _prepare_round() -> void:
             w.set("reloading", false)
             w.call("_update_hud")
     _spawn_competitive_teams()
-    phase_label.text = _shop_text() + "\n\nComeça em 8 segundos"
+    phase_label.text = "ROUND %d  •  PREPARE-SE" % round_number
     phase_label.visible = true
+    _open_shop()
     round_timer.start(8.0)
     _update_match_hud()
 
@@ -90,6 +215,8 @@ func _next_round() -> void:
 func _start_round() -> void:
     round_active = true
     phase_label.visible = false
+    _close_shop()
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _finish_round(winner: int) -> void:
     if not round_active:
@@ -154,15 +281,11 @@ func _unhandled_input(event: InputEvent) -> void:
         get_tree().reload_current_scene()
     if round_active:
         return
-    if event.keycode == KEY_B:
-        phase_label.text = _shop_text()
-        phase_label.visible = not phase_label.visible
-    elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
-        _buy_weapon(int(event.keycode - KEY_0))
-    elif event.keycode == KEY_6:
-        _buy_ammo()
-    elif event.keycode == KEY_7:
-        _buy_armor()
+    if event.keycode == KEY_B or event.keycode == KEY_ESCAPE:
+        if is_instance_valid(shop_panel) and shop_panel.visible:
+            _close_shop()
+        else:
+            _open_shop()
 
 func _shop_text() -> String:
     return "LOJA DE ARMAS  |  ROUND %d\n1 - SMG: $1200 | 19 dano | rápida\n2 - RIFLE: $2700 | 27 dano | equilibrado\n3 - SHOTGUN: $1800 | 72 dano | curta distância\n4 - SNIPER: $4750 | 85 dano | longo alcance\n5 - PISTOLA: $500 | 34 dano | secundária\n6 - Munição: $300\n7 - Colete +50: $650\nB - Fechar loja" % round_number
@@ -196,8 +319,8 @@ func _buy_weapon(option: int) -> void:
     var weapon := get_node("Player/Head/Camera3D/Weapon")
     weapon.call("equip_weapon", weapon_id)
     _update_match_hud()
-    phase_label.text = "%s COMPRADA!" % weapon_id
-    phase_label.visible = true
+    if is_instance_valid(shop_status):
+        shop_status.text = "%s EQUIPADA  •  SALDO: $%d" % [weapon_id, money]
 
 func _buy_ammo() -> void:
     if money < 300:
@@ -209,6 +332,8 @@ func _buy_ammo() -> void:
     w.set("reserve_ammo", int(w.get("reserve_ammo")) + 90)
     w.call("_update_hud")
     _update_match_hud()
+    if is_instance_valid(shop_status):
+        shop_status.text = "MUNIÇÃO COMPRADA  •  SALDO: $%d" % money
 
 func _buy_armor() -> void:
     if money < 650:
@@ -219,6 +344,8 @@ func _buy_armor() -> void:
     var p := get_node("Player")
     p.set("armor", minf(float(p.get("armor")) + 50.0, 100.0))
     _update_match_hud()
+    if is_instance_valid(shop_status):
+        shop_status.text = "COLETE COMPRADO  •  SALDO: $%d" % money
 
 func _build_industrial_map() -> void:
     # Piso e limites externos
