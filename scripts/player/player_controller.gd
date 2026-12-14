@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.0022
 @export var acceleration: float = 18.0
 @export var max_health: float = 100.0
+var armor: float = 0.0
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -88,7 +89,9 @@ func take_damage(amount: float) -> void:
     if is_dead or amount <= 0.0:
         return
 
-    health = maxf(health - amount, 0.0)
+    var absorbed := minf(armor, amount * 0.5)
+    armor -= absorbed
+    health = maxf(health - (amount - absorbed), 0.0)
     SoundManager.play_sound("hit")
     _play_damage_feedback()
     _update_health_hud()
@@ -131,6 +134,9 @@ func _die() -> void:
         return
     is_dead = true
     velocity = Vector3.ZERO
+    var manager := get_tree().current_scene
+    if manager.has_method("on_player_eliminated"):
+        manager.call("on_player_eliminated")
     SoundManager.play_sound("death")
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     if is_instance_valid(health_label):
