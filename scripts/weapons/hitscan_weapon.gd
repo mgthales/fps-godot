@@ -152,6 +152,9 @@ func _play_recoil() -> void:
     recoil_tween.tween_property(weapon_rig, "rotation", base_rig_rotation, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func fire() -> void:
+    var manager := get_tree().current_scene
+    if not bool(manager.get("round_active")):
+        return
     if not can_fire or reloading or (is_instance_valid(player) and player.get("is_dead")):
         return
     if ammo_in_magazine <= 0:
