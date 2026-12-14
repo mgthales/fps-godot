@@ -4,6 +4,7 @@ signal died(bot: Node)
 
 enum BotState { PATROL, CHASE, ATTACK, SEEK_COVER, FLANK }
 
+@export var team_id: int = 2
 @export var max_health: float = 100.0
 @export var move_speed: float = 3.2
 @export var detection_range: float = 32.0
@@ -45,9 +46,26 @@ func _ready() -> void:
     health = max_health
     _apply_difficulty()
     _build_visual()
-    player = get_tree().get_first_node_in_group("player") as CharacterBody3D
-    add_to_group("enemies")
+    add_to_group("team_%d" % team_id)
+    add_to_group("bots")
+    player = _find_target()
     patrol_index = randi_range(0, patrol_points.size() - 1)
+
+func _find_target() -> CharacterBody3D:
+    var opposing_team := 1 if team_id == 2 else 2
+    var candidates := get_tree().get_nodes_in_group("team_%d" % opposing_team)
+    var nearest: CharacterBody3D
+    var nearest_distance := INF
+    for candidate in candidates:
+        if candidate == self or not candidate is CharacterBody3D:
+            continue
+        if candidate.has_method("get") and candidate.get("is_dead") == true:
+            continue
+        var distance := global_position.distance_squared_to(candidate.global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest = candidate as CharacterBody3D
+    return nearest
 
 func _apply_difficulty() -> void:
     match difficulty:
@@ -69,7 +87,7 @@ func _apply_difficulty() -> void:
 
 func _physics_process(delta: float) -> void:
     if not is_instance_valid(player):
-        player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+        player = _find_target()
         _apply_gravity(delta)
         move_and_slide()
         return
@@ -236,7 +254,7 @@ func _build_visual() -> void:
     var boots_material := _bot_material(Color(0.045, 0.05, 0.048), 0.0, 0.92)
     var skin := _bot_material(Color(0.43, 0.32, 0.24), 0.0, 0.9)
     var visor_material := _bot_material(Color(0.035, 0.12, 0.13), 0.45, 0.22)
-    var team_material := _bot_material(Color(0.72, 0.19, 0.10), 0.05, 0.7)
+    var team_material := _bot_material(Color(0.12, 0.42, 0.88) if team_id == 1 else Color(0.72, 0.19, 0.10), 0.05, 0.7)
     var weapon_material := _bot_material(Color(0.055, 0.065, 0.065), 0.55, 0.42)
 
     # Pernas, joelheiras e botas.
