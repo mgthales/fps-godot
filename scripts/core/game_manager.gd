@@ -29,10 +29,10 @@ func _ready() -> void:
 func _create_match_hud() -> void:
     var hud := get_node("HUD") as CanvasLayer
     score_label = Label.new()
-    score_label.position = Vector2(490, 20)
-    score_label.size = Vector2(320, 36)
+    score_label.position = Vector2(390, 58)
+    score_label.size = Vector2(300, 34)
     score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    score_label.add_theme_font_size_override("font_size", 25)
+    score_label.add_theme_font_size_override("font_size", 22)
     hud.add_child(score_label)
     economy_label = Label.new()
     economy_label.position = Vector2(24, 205)
