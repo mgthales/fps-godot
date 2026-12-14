@@ -2,7 +2,7 @@ extends Node
 
 @export var magazine_size: int = 30
 @export var reserve_ammo: int = 90
-@export var damage: float = 25.0
+@export var damage: float = 27.0
 @export var fire_rate: float = 0.105
 @export var range_meters: float = 120.0
 
@@ -31,6 +31,8 @@ var recoil_tween: Tween
 func _ready() -> void:
     ammo_in_magazine = magazine_size
     _build_weapon_model()
+    if is_instance_valid(weapon_rig):
+        equip_weapon("RIFLE")
     _update_hud()
 
 func _process(delta: float) -> void:
@@ -284,7 +286,7 @@ func equip_weapon(weapon_id: String) -> void:
             base_spread = 0.012
             weapon_rig.scale = Vector3(1.12, 1.08, 0.92)
         "SNIPER":
-            damage =  body_sniper_damage()
+            damage = 85.0
             fire_rate = 1.05
             range_meters = 220.0
             magazine_size = 5
