@@ -229,37 +229,59 @@ func _apply_gravity(delta: float) -> void:
         velocity.y = 0.0
 
 func _build_visual() -> void:
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.38
-    capsule.height = 1.65
-    var body_mesh := MeshInstance3D.new()
-    body_mesh.mesh = capsule
-    body_mesh.position.y = 0.9
-    var uniform := StandardMaterial3D.new()
-    uniform.albedo_color = Color(0.48, 0.16, 0.12)
-    uniform.roughness = 0.82
-    body_mesh.material_override = uniform
-    add_child(body_mesh)
+    # Materiais de uniforme tático, placas balísticas e detalhes.
+    var uniform := _bot_material(Color(0.19, 0.23, 0.19), 0.0, 0.88)
+    var armor := _bot_material(Color(0.075, 0.09, 0.085), 0.12, 0.62)
+    var armor_edge := _bot_material(Color(0.27, 0.29, 0.25), 0.28, 0.55)
+    var boots_material := _bot_material(Color(0.045, 0.05, 0.048), 0.0, 0.92)
+    var skin := _bot_material(Color(0.43, 0.32, 0.24), 0.0, 0.9)
+    var visor_material := _bot_material(Color(0.035, 0.12, 0.13), 0.45, 0.22)
+    var team_material := _bot_material(Color(0.72, 0.19, 0.10), 0.05, 0.7)
+    var weapon_material := _bot_material(Color(0.055, 0.065, 0.065), 0.55, 0.42)
 
-    var head := MeshInstance3D.new()
-    var head_mesh := SphereMesh.new()
-    head_mesh.radius = 0.23
-    head_mesh.height = 0.46
-    head.mesh = head_mesh
-    head.position = Vector3(0, 1.82, 0)
-    head.material_override = uniform
-    add_child(head)
+    # Pernas, joelheiras e botas.
+    _add_bot_box("LeftLeg", Vector3(0.24, 0.72, 0.28), Vector3(-0.16, 0.48, 0.015), uniform)
+    _add_bot_box("RightLeg", Vector3(0.24, 0.72, 0.28), Vector3(0.16, 0.48, 0.015), uniform)
+    _add_bot_box("LeftKneePad", Vector3(0.19, 0.19, 0.09), Vector3(-0.16, 0.63, -0.16), armor_edge)
+    _add_bot_box("RightKneePad", Vector3(0.19, 0.19, 0.09), Vector3(0.16, 0.63, -0.16), armor_edge)
+    _add_bot_box("LeftBoot", Vector3(0.27, 0.17, 0.39), Vector3(-0.16, 0.085, -0.055), boots_material)
+    _add_bot_box("RightBoot", Vector3(0.27, 0.17, 0.39), Vector3(0.16, 0.085, -0.055), boots_material)
 
-    var weapon := MeshInstance3D.new()
-    var weapon_mesh := BoxMesh.new()
-    weapon_mesh.size = Vector3(0.16, 0.16, 0.75)
-    weapon.mesh = weapon_mesh
-    weapon.position = Vector3(0.32, 1.25, -0.35)
-    var weapon_material := StandardMaterial3D.new()
-    weapon_material.albedo_color = Color(0.08, 0.09, 0.1)
-    weapon.material_override = weapon_material
-    add_child(weapon)
+    # Tronco com colete modular.
+    _add_bot_box("Torso", Vector3(0.62, 0.72, 0.34), Vector3(0, 1.25, 0.015), uniform)
+    _add_bot_box("PlateCarrier", Vector3(0.57, 0.56, 0.13), Vector3(0, 1.29, -0.205), armor)
+    _add_bot_box("ChestPlate", Vector3(0.38, 0.30, 0.045), Vector3(0, 1.39, -0.28), armor_edge)
+    _add_bot_box("Belt", Vector3(0.64, 0.12, 0.37), Vector3(0, 0.91, 0.015), armor)
+    _add_bot_box("LeftPouch", Vector3(0.15, 0.21, 0.13), Vector3(-0.22, 1.08, -0.27), armor_edge)
+    _add_bot_box("RightPouch", Vector3(0.15, 0.21, 0.13), Vector3(0.22, 1.08, -0.27), armor_edge)
+    _add_bot_box("Backpack", Vector3(0.43, 0.55, 0.20), Vector3(0, 1.34, 0.255), armor)
 
+    # Ombros, braços, cotoveleiras e luvas.
+    _add_bot_box("LeftShoulder", Vector3(0.27, 0.25, 0.32), Vector3(-0.43, 1.52, 0.0), armor)
+    _add_bot_box("RightShoulder", Vector3(0.27, 0.25, 0.32), Vector3(0.43, 1.52, 0.0), armor)
+    _add_bot_box("LeftArm", Vector3(0.20, 0.54, 0.23), Vector3(-0.47, 1.16, -0.015), uniform, Vector3(0, 0, deg_to_rad(-7.0)))
+    _add_bot_box("RightArm", Vector3(0.20, 0.54, 0.23), Vector3(0.47, 1.16, -0.11), uniform, Vector3(deg_to_rad(-12.0), 0, deg_to_rad(7.0)))
+    _add_bot_box("LeftElbow", Vector3(0.22, 0.18, 0.25), Vector3(-0.48, 1.0, -0.04), armor_edge)
+    _add_bot_box("RightElbow", Vector3(0.22, 0.18, 0.25), Vector3(0.43, 1.0, -0.17), armor_edge)
+    _add_bot_box("LeftGlove", Vector3(0.19, 0.16, 0.20), Vector3(-0.40, 0.88, -0.13), boots_material)
+    _add_bot_box("RightGlove", Vector3(0.19, 0.16, 0.20), Vector3(0.31, 0.91, -0.35), boots_material)
+
+    # Cabeça, capacete, viseira e identificação da equipe.
+    _add_bot_sphere("Head", Vector3(0, 1.91, 0), 0.205, skin)
+    _add_bot_sphere("Helmet", Vector3(0, 2.045, 0.015), 0.235, armor)
+    _add_bot_box("HelmetFront", Vector3(0.31, 0.075, 0.20), Vector3(0, 2.02, -0.15), armor_edge)
+    _add_bot_box("FaceShield", Vector3(0.27, 0.105, 0.035), Vector3(0, 1.94, -0.194), visor_material)
+    _add_bot_box("TeamPatch", Vector3(0.13, 0.12, 0.035), Vector3(-0.315, 1.49, -0.015), team_material)
+    _add_bot_box("HelmetMark", Vector3(0.10, 0.045, 0.035), Vector3(0, 2.20, -0.08), team_material)
+
+    # Rifle compacto visível nas mãos, apontado para a frente do bot (-Z).
+    _add_bot_box("EnemyRifleBody", Vector3(0.14, 0.14, 0.58), Vector3(0.22, 1.13, -0.43), weapon_material)
+    _add_bot_box("EnemyRifleHandguard", Vector3(0.12, 0.12, 0.32), Vector3(0.22, 1.13, -0.78), armor_edge)
+    _add_bot_box("EnemyRifleStock", Vector3(0.12, 0.13, 0.22), Vector3(0.22, 1.13, -0.08), armor)
+    _add_bot_box("EnemyRifleMagazine", Vector3(0.11, 0.25, 0.13), Vector3(0.22, 0.94, -0.39), armor)
+    _add_bot_box("EnemyRifleSight", Vector3(0.08, 0.08, 0.09), Vector3(0.22, 1.23, -0.43), team_material)
+
+    # Mantém a cápsula de colisão independente do visual.
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
     shape.radius = 0.38
@@ -272,9 +294,8 @@ func _build_visual() -> void:
     var back_mesh := BoxMesh.new()
     back_mesh.size = Vector3(0.9, 0.09, 0.06)
     bar_back.mesh = back_mesh
-    bar_back.position = Vector3(0, 2.15, 0)
-    var back_material := StandardMaterial3D.new()
-    back_material.albedo_color = Color(0.12, 0.12, 0.12)
+    bar_back.position = Vector3(0, 2.35, 0)
+    var back_material := _bot_material(Color(0.035, 0.035, 0.035), 0.0, 0.9)
     bar_back.material_override = back_material
     add_child(bar_back)
 
@@ -282,11 +303,39 @@ func _build_visual() -> void:
     var bar_mesh := BoxMesh.new()
     bar_mesh.size = Vector3(0.86, 0.055, 0.07)
     health_bar.mesh = bar_mesh
-    health_bar.position = Vector3(0, 2.15, -0.01)
-    var health_material := StandardMaterial3D.new()
-    health_material.albedo_color = Color(0.2, 0.85, 0.28)
+    health_bar.position = Vector3(0, 2.35, -0.01)
+    var health_material := _bot_material(Color(0.2, 0.85, 0.28), 0.0, 0.8)
     health_bar.material_override = health_material
     add_child(health_bar)
+
+func _bot_material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.metallic = metallic
+    material.roughness = roughness
+    return material
+
+func _add_bot_box(part_name: String, dimensions: Vector3, local_position: Vector3, material: Material, local_rotation: Vector3 = Vector3.ZERO) -> void:
+    var part := MeshInstance3D.new()
+    part.name = part_name
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    part.mesh = mesh
+    part.position = local_position
+    part.rotation = local_rotation
+    part.material_override = material
+    add_child(part)
+
+func _add_bot_sphere(part_name: String, local_position: Vector3, radius: float, material: Material) -> void:
+    var part := MeshInstance3D.new()
+    part.name = part_name
+    var mesh := SphereMesh.new()
+    mesh.radius = radius
+    mesh.height = radius * 2.0
+    part.mesh = mesh
+    part.position = local_position
+    part.material_override = material
+    add_child(part)
 
 func _update_health_bar() -> void:
     if is_instance_valid(health_bar):
