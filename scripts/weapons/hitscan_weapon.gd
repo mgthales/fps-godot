@@ -12,7 +12,7 @@ var reloading := false
 var bloom := 0.0
 var shot_count := 0
 var sway_time := 0.0
-var base_rig_position := Vector3(0.34, -0.29, -0.58)
+var base_rig_position := Vector3(0.23, -0.22, -0.75)
 var base_rig_rotation := Vector3.ZERO
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
@@ -52,11 +52,13 @@ func _build_weapon_model() -> void:
     weapon_rig = Node3D.new()
     weapon_rig.name = "AssaultRifleViewModel"
     weapon_rig.position = base_rig_position
+    weapon_rig.scale = Vector3(1.15, 1.15, 1.15)
+    weapon_rig.visible = true
     camera.add_child(weapon_rig)
 
-    var dark_metal := _make_material(Color(0.075, 0.085, 0.095), 0.78, 0.32)
-    var receiver_metal := _make_material(Color(0.16, 0.18, 0.19), 0.82, 0.42)
-    var polymer := _make_material(Color(0.055, 0.06, 0.058), 0.05, 0.88)
+    var dark_metal := _make_material(Color(0.16, 0.17, 0.18), 0.72, 0.38)
+    var receiver_metal := _make_material(Color(0.28, 0.30, 0.31), 0.78, 0.42)
+    var polymer := _make_material(Color(0.12, 0.13, 0.13), 0.05, 0.82)
     var accent := _make_material(Color(0.34, 0.25, 0.13), 0.25, 0.72)
 
     _add_box_part("UpperReceiver", Vector3(0.19, 0.16, 0.48), Vector3(0.0, 0.0, -0.12), receiver_metal)
