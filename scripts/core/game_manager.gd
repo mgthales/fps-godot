@@ -19,7 +19,7 @@ func _ready() -> void:
     round_timer = Timer.new()
     round_timer.one_shot = true
     add_child(round_timer)
-    round_timer.timeout.connect(_start_round)
+    round_timer.timeout.connect(_next_round)
     _prepare_round()
 
 func _create_match_hud() -> void:
@@ -79,6 +79,12 @@ func _prepare_round() -> void:
     round_timer.start(8.0)
     _update_match_hud()
 
+func _next_round() -> void:
+    if round_number > 1 and blue_score < 13 and red_score < 13:
+        _prepare_round()
+    else:
+        _start_round()
+
 func _start_round() -> void:
     round_active = true
     phase_label.visible = false
@@ -109,7 +115,8 @@ func _finish_round(winner: int) -> void:
 func _on_bot_died(bot: Node) -> void:
     if not round_active:
         return
-    if bot.get("team_id") == 2:
+    var player_team := 2 if side_swapped else 1
+    if int(bot.get("team_id")) != player_team:
         money += 300
     _check_round_end()
 
@@ -120,8 +127,11 @@ func _check_round_end() -> void:
     var blue_alive := 0
     var red_alive := 0
     var p := get_node_or_null("Player")
-    if is_instance_valid(p) and not p.get("is_dead") and p.is_in_group("team_1"):
-        blue_alive += 1
+    if is_instance_valid(p) and not p.get("is_dead"):
+        if p.is_in_group("team_1"):
+            blue_alive += 1
+        elif p.is_in_group("team_2"):
+            red_alive += 1
     for bot in get_tree().get_nodes_in_group("bots"):
         if bot.get("is_dead"):
             continue
