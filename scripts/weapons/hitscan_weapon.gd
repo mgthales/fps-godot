@@ -16,6 +16,11 @@ var base_spread := 0.0015
 var sway_time := 0.0
 var base_rig_position := Vector3(0.38, -0.34, -1.0)
 var base_rig_rotation := Vector3.ZERO
+var aiming := false
+var aim_blend := 0.0
+var normal_fov := 75.0
+var aim_fov := 52.0
+var aim_rig_position := Vector3(0.10, -0.245, -0.72)
 var weapon_rig: Node3D
 var muzzle_flash: MeshInstance3D
 var muzzle_light: OmniLight3D
@@ -45,7 +50,12 @@ func _process(delta: float) -> void:
         weapon_rig.visible = true
         _update_weapon_sway(delta)
 
-    bloom = move_toward(bloom, 0.0, delta * 1.8)
+    aiming = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("aim") and bool(get_tree().current_scene.get("round_active"))
+    aim_blend = move_toward(aim_blend, 1.0 if aiming else 0.0, delta * 9.0)
+    camera.fov = lerpf(normal_fov, aim_fov, aim_blend)
+    bloom = move_toward(bloom, 0.0, delta * (2.8 if aiming else 1.8))
+    if is_instance_valid(weapon_rig) and (recoil_tween == null or not recoil_tween.is_running()):
+        weapon_rig.position = weapon_rig.position.lerp(base_rig_position.lerp(aim_rig_position, aim_blend), minf(delta * 14.0, 1.0))
     _update_crosshair()
 
     if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed("fire"):
@@ -62,6 +72,7 @@ func _build_weapon_model() -> void:
 
     weapon_rig.position = base_rig_position
     weapon_rig.visible = true
+    normal_fov = camera.fov
 
     muzzle_flash = MeshInstance3D.new()
     muzzle_flash.name = "MuzzleFlash"
@@ -180,7 +191,9 @@ func fire() -> void:
         if player.get("is_crouching"):
             movement_spread *= 0.55
 
-    var spread := base_spread + movement_spread + bloom * base_spread * 2.6
+    var aim_accuracy := lerpf(1.0, 0.32, aim_blend)
+    movement_spread *= lerpf(1.0, 0.45, aim_blend)
+    var spread := (base_spread + movement_spread + bloom * base_spread * 2.6) * aim_accuracy
     var direction := -camera.global_transform.basis.z
     direction += camera.global_transform.basis.x * randf_range(-spread, spread)
     direction += camera.global_transform.basis.y * randf_range(-spread, spread)
@@ -223,7 +236,7 @@ func _update_crosshair() -> void:
     var air_gap := 3.0 if is_instance_valid(player) and not player.is_on_floor() else 0.0
     var gap := 4.0 + movement_gap + air_gap + bloom * 5.0
     manager.call("_position_crosshair", gap)
-    root.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and bool(manager.get("round_active"))
+    root.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and bool(manager.get("round_active")) and not aiming
 
 func _show_hit_marker(is_headshot: bool) -> void:
     if not is_instance_valid(hit_marker):
