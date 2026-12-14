@@ -11,6 +11,8 @@ var can_fire := true
 var reloading := false
 var bloom := 0.0
 var shot_count := 0
+var current_weapon := "RIFLE"
+var base_spread := 0.0015
 var sway_time := 0.0
 var base_rig_position := Vector3(0.38, -0.34, -1.0)
 var base_rig_rotation := Vector3.ZERO
@@ -172,7 +174,7 @@ func fire() -> void:
         if player.get("is_crouching"):
             movement_spread *= 0.55
 
-    var spread := 0.0015 + movement_spread + bloom * 0.004
+    var spread := base_spread + movement_spread + bloom * base_spread * 2.6
     var direction := -camera.global_transform.basis.z
     direction += camera.global_transform.basis.x * randf_range(-spread, spread)
     direction += camera.global_transform.basis.y * randf_range(-spread, spread)
@@ -250,6 +252,53 @@ func reload_weapon() -> void:
     can_fire = true
     _update_hud()
 
+func equip_weapon(weapon_id: String) -> void:
+    current_weapon = weapon_id
+    match weapon_id:
+        "PISTOLA":
+            damage = 34.0
+            fire_rate = 0.24
+            range_meters = 65.0
+            magazine_size = 15
+            base_spread = 0.0032
+            weapon_rig.scale = Vector3(0.76, 0.78, 0.72)
+        "SMG":
+            damage = 19.0
+            fire_rate = 0.065
+            range_meters = 75.0
+            magazine_size = 35
+            base_spread = 0.0038
+            weapon_rig.scale = Vector3(0.92, 0.92, 0.88)
+        "RIFLE":
+            damage = 27.0
+            fire_rate = 0.105
+            range_meters = 120.0
+            magazine_size = 30
+            base_spread = 0.0015
+            weapon_rig.scale = Vector3.ONE
+        "SHOTGUN":
+            damage = 72.0
+            fire_rate = 0.82
+            range_meters = 32.0
+            magazine_size = 8
+            base_spread = 0.012
+            weapon_rig.scale = Vector3(1.12, 1.08, 0.92)
+        "SNIPER":
+            damage =  body_sniper_damage()
+            fire_rate = 1.05
+            range_meters = 220.0
+            magazine_size = 5
+            base_spread = 0.00035
+            weapon_rig.scale = Vector3(0.92, 1.0, 1.22)
+    ammo_in_magazine = magazine_size
+    reserve_ammo = magazine_size * 3
+    reloading = false
+    can_fire = true
+    _update_hud()
+
+func body_sniper_damage() -> float:
+    return 85.0
+
 func _update_hud() -> void:
     if is_instance_valid(ammo_label):
-        ammo_label.text = "MUNIÇÃO  %d / %d%s" % [ammo_in_magazine, reserve_ammo, "  (RECARREGANDO)" if reloading else ""]
+        ammo_label.text = "%s  |  %d / %d%s" % [current_weapon, ammo_in_magazine, reserve_ammo, "  (RECARREGANDO)" if reloading else ""]
