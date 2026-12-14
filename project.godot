@@ -5,6 +5,9 @@ config/name="FPS Godot"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+SoundManager="*res://scripts/audio/sound_manager.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
@@ -28,7 +31,7 @@ sprint={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":4194
 crouch={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":4194326)]}
 fire={"deadzone": 0.2, "events": [Object(InputEventMouseButton,"button_index":1)]}
 reload={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":82)]}
-pause={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode": 4194305)]}
+pause={"deadzone": 0.2, "events": [Object(InputEventKey,"physical_keycode":4194305)]}
 
 [physics]
 3d/default_gravity=24.0
