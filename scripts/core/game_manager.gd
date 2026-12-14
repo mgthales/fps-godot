@@ -1,10 +1,173 @@
 extends Node3D
 
 # Arena industrial assimetrica: tres rotas, galpao central e dois patios laterais.
+var round_number := 1
+var blue_score := 0
+var red_score := 0
+var money := 800
+var round_active := false
+var side_swapped := false
+var round_timer: Timer
+var score_label: Label
+var economy_label: Label
+var phase_label: Label
+
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _build_industrial_map()
+    _create_match_hud()
+    round_timer = Timer.new()
+    round_timer.one_shot = true
+    add_child(round_timer)
+    round_timer.timeout.connect(_start_round)
+    _prepare_round()
+
+func _create_match_hud() -> void:
+    var hud := get_node("HUD") as CanvasLayer
+    score_label = Label.new()
+    score_label.position = Vector2(490, 20)
+    score_label.size = Vector2(320, 36)
+    score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    score_label.add_theme_font_size_override("font_size", 25)
+    hud.add_child(score_label)
+    economy_label = Label.new()
+    economy_label.position = Vector2(24, 205)
+    economy_label.add_theme_font_size_override("font_size", 20)
+    hud.add_child(economy_label)
+    phase_label = Label.new()
+    phase_label.position = Vector2(350, 250)
+    phase_label.size = Vector2(580, 170)
+    phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    phase_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    phase_label.add_theme_font_size_override("font_size", 24)
+    phase_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
+    phase_label.visible = false
+    hud.add_child(phase_label)
+    _update_match_hud()
+
+func _update_match_hud() -> void:
+    if is_instance_valid(score_label):
+        score_label.text = "AZUL  %d  :  %d  VERMELHO" % [blue_score, red_score]
+    if is_instance_valid(economy_label):
+        economy_label.text = "$ %d   |   B: LOJA" % money
+
+func _prepare_round() -> void:
+    round_active = false
+    for bot in get_tree().get_nodes_in_group("bots"):
+        bot.queue_free()
+    var p := get_node_or_null("Player")
+    if is_instance_valid(p):
+        p.set("is_dead", false)
+        p.set("health", p.get("max_health"))
+        p.set("armor", 0.0)
+        p.global_position = Vector3(0, 1, 12 if not side_swapped else -18)
+        p.velocity = Vector3.ZERO
+        p.remove_from_group("team_1")
+        p.remove_from_group("team_2")
+        p.add_to_group("team_1" if not side_swapped else "team_2")
+        p.call("_update_health_hud")
+        var w := p.get_node_or_null("Head/Camera3D/Weapon")
+        if is_instance_valid(w):
+            w.set("ammo_in_magazine", w.get("magazine_size"))
+            w.set("reserve_ammo", 90)
+            w.set("can_fire", true)
+            w.set("reloading", false)
+            w.call("_update_hud")
     _spawn_competitive_teams()
+    phase_label.text = "FASE DE COMPRA  |  ROUND %d\n1 - Munição ($300)\n2 - Colete +50 ($650)\nB - Fechar loja\nComeça em 8 segundos" % round_number
+    phase_label.visible = true
+    round_timer.start(8.0)
+    _update_match_hud()
+
+func _start_round() -> void:
+    round_active = true
+    phase_label.visible = false
+
+func _finish_round(winner: int) -> void:
+    if not round_active:
+        return
+    round_active = false
+    if winner == 1:
+        blue_score += 1
+        money += 3250
+        phase_label.text = "ROUND VENCIDO  +$3250"
+    else:
+        red_score += 1
+        money += 1900
+        phase_label.text = "ROUND PERDIDO  +$1900"
+    phase_label.visible = true
+    _update_match_hud()
+    round_number += 1
+    if round_number == 13:
+        side_swapped = not side_swapped
+        phase_label.text += "\nTROCA DE LADOS!"
+    if blue_score >= 13 or red_score >= 13 or round_number > 24:
+        phase_label.text = "FIM DE PARTIDA\nAZUL %d  :  %d VERMELHO\nENTER para reiniciar" % [blue_score, red_score]
+        return
+    round_timer.start(4.0)
+
+func _on_bot_died(bot: Node) -> void:
+    if not round_active:
+        return
+    if bot.get("team_id") == 2:
+        money += 300
+    _check_round_end()
+
+func on_player_eliminated() -> void:
+    _check_round_end()
+
+func _check_round_end() -> void:
+    var blue_alive := 0
+    var red_alive := 0
+    var p := get_node_or_null("Player")
+    if is_instance_valid(p) and not p.get("is_dead") and p.is_in_group("team_1"):
+        blue_alive += 1
+    for bot in get_tree().get_nodes_in_group("bots"):
+        if bot.get("is_dead"):
+            continue
+        if bot.get("team_id") == 1:
+            blue_alive += 1
+        else:
+            red_alive += 1
+    if blue_alive == 0:
+        _finish_round(2)
+    elif red_alive == 0:
+        _finish_round(1)
+
+func _unhandled_input(event: InputEvent) -> void:
+    if not event is InputEventKey or not event.pressed or event.echo:
+        return
+    if event.keycode == KEY_ENTER and (blue_score >= 13 or red_score >= 13 or round_number > 24):
+        get_tree().reload_current_scene()
+    if round_active:
+        return
+    if event.keycode == KEY_B:
+        phase_label.visible = not phase_label.visible
+    elif event.keycode == KEY_1:
+        _buy_ammo()
+    elif event.keycode == KEY_2:
+        _buy_armor()
+
+func _buy_ammo() -> void:
+    if money < 300:
+        phase_label.text = "DINHEIRO INSUFICIENTE"
+        phase_label.visible = true
+        return
+    money -= 300
+    var w := get_node("Player/Head/Camera3D/Weapon")
+    w.set("reserve_ammo", int(w.get("reserve_ammo")) + 90)
+    w.call("_update_hud")
+    _update_match_hud()
+
+func _buy_armor() -> void:
+    if money < 650:
+        phase_label.text = "DINHEIRO INSUFICIENTE"
+        phase_label.visible = true
+        return
+    money -= 650
+    var p := get_node("Player")
+    p.set("armor", minf(float(p.get("armor")) + 50.0, 100.0))
+    _update_match_hud()
 
 func _build_industrial_map() -> void:
     # Piso e limites externos
@@ -126,26 +289,14 @@ func _add_barrel(barrel_name: String, barrel_position: Vector3, barrel_color: Co
     add_child(body)
 
 func _spawn_competitive_teams() -> void:
-    # Partida fixa 5x5: jogador + quatro aliados contra cinco adversários.
-    var allies := [
-        Vector3(-4.0, 0.0, 16.0),
-        Vector3(4.0, 0.0, 16.0),
-        Vector3(-7.0, 0.0, 19.0),
-        Vector3(7.0, 0.0, 19.0)
-    ]
-    var opponents := [
-        Vector3(-17.0, 0.0, -17.0),
-        Vector3(-8.0, 0.0, -19.0),
-        Vector3(0.0, 0.0, -18.0),
-        Vector3(8.0, 0.0, -19.0),
-        Vector3(17.0, 0.0, -17.0)
-    ]
-
-    for i in range(allies.size()):
-        _create_bot(allies[i], "Aliado_%02d" % (i + 1), 1)
-
-    for i in range(opponents.size()):
-        _create_bot(opponents[i], "Adversario_%02d" % (i + 1), 2)
+    var ally_positions := [Vector3(-4,0,16),Vector3(4,0,16),Vector3(-7,0,19),Vector3(7,0,19)]
+    var enemy_positions := [Vector3(-17,0,-17),Vector3(-8,0,-19),Vector3(0,0,-18),Vector3(8,0,-19),Vector3(17,0,-17)]
+    var ally_team := 1 if not side_swapped else 2
+    var enemy_team := 2 if not side_swapped else 1
+    for i in range(4):
+        _create_bot(ally_positions[i] if ally_team == 1 else enemy_positions[i], "Aliado_%02d" % (i+1), ally_team)
+    for i in range(5):
+        _create_bot(enemy_positions[i] if enemy_team == 2 else ally_positions[i % 4], "Adversario_%02d" % (i+1), enemy_team)
 
 func _create_bot(spawn_position: Vector3, bot_name: String, team_id: int) -> void:
     var bot := CharacterBody3D.new()
@@ -154,3 +305,4 @@ func _create_bot(spawn_position: Vector3, bot_name: String, team_id: int) -> voi
     bot.set("team_id", team_id)
     add_child(bot)
     bot.global_position = spawn_position
+    bot.died.connect(_on_bot_died)
