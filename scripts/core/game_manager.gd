@@ -70,12 +70,12 @@ func _prepare_round() -> void:
         var w := p.get_node_or_null("Head/Camera3D/Weapon")
         if is_instance_valid(w):
             w.set("ammo_in_magazine", w.get("magazine_size"))
-            w.set("reserve_ammo", 90)
+            w.set("reserve_ammo", int(w.get("magazine_size")) * 3)
             w.set("can_fire", true)
             w.set("reloading", false)
             w.call("_update_hud")
     _spawn_competitive_teams()
-    phase_label.text = "FASE DE COMPRA  |  ROUND %d\n1 - Munição ($300)\n2 - Colete +50 ($650)\nB - Fechar loja\nComeça em 8 segundos" % round_number
+    phase_label.text = _shop_text() + "\n\nComeça em 8 segundos"
     phase_label.visible = true
     round_timer.start(8.0)
     _update_match_hud()
@@ -155,11 +155,49 @@ func _unhandled_input(event: InputEvent) -> void:
     if round_active:
         return
     if event.keycode == KEY_B:
+        phase_label.text = _shop_text()
         phase_label.visible = not phase_label.visible
-    elif event.keycode == KEY_1:
+    elif event.keycode >= KEY_1 and event.keycode <= KEY_5:
+        _buy_weapon(int(event.keycode - KEY_0))
+    elif event.keycode == KEY_6:
         _buy_ammo()
-    elif event.keycode == KEY_2:
+    elif event.keycode == KEY_7:
         _buy_armor()
+
+func _shop_text() -> String:
+    return "LOJA DE ARMAS  |  ROUND %d\n1 - SMG: $1200 | 19 dano | rápida\n2 - RIFLE: $2700 | 27 dano | equilibrado\n3 - SHOTGUN: $1800 | 72 dano | curta distância\n4 - SNIPER: $4750 | 85 dano | longo alcance\n5 - PISTOLA: $500 | 34 dano | secundária\n6 - Munição: $300\n7 - Colete +50: $650\nB - Fechar loja" % round_number
+
+func _buy_weapon(option: int) -> void:
+    var weapon_id := ""
+    var price := 0
+    match option:
+        1:
+            weapon_id = "SMG"
+            price = 1200
+        2:
+            weapon_id = "RIFLE"
+            price = 2700
+        3:
+            weapon_id = "SHOTGUN"
+            price = 1800
+        4:
+            weapon_id = "SNIPER"
+            price = 4750
+        5:
+            weapon_id = "PISTOLA"
+            price = 500
+        _:
+            return
+    if money < price:
+        phase_label.text = "DINHEIRO INSUFICIENTE\n%s custa $%d" % [weapon_id, price]
+        phase_label.visible = true
+        return
+    money -= price
+    var weapon := get_node("Player/Head/Camera3D/Weapon")
+    weapon.call("equip_weapon", weapon_id)
+    _update_match_hud()
+    phase_label.text = "%s COMPRADA!" % weapon_id
+    phase_label.visible = true
 
 func _buy_ammo() -> void:
     if money < 300:
