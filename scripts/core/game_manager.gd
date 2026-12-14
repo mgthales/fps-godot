@@ -156,8 +156,7 @@ func _open_shop() -> void:
 func _close_shop() -> void:
     if is_instance_valid(shop_panel):
         shop_panel.visible = false
-    if round_active:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _purchase_option(option: int) -> void:
     if round_active:
