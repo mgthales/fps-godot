@@ -38,10 +38,10 @@ text = "FPS PROTOTYPE | WASD mover | Shift correr | Ctrl agachar\nMouse mirar | 
 [node name="Health" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 118.0
-offset_right = 260.0
-offset_bottom = 154.0
+offset_right = 620.0
+offset_bottom = 198.0
 theme_override_font_sizes/font_size = 22
-text = "VIDA  100"
+text = "VIDA  100 / 100"
 
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8
