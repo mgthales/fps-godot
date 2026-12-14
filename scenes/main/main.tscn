@@ -31,15 +31,15 @@ position = Vector3(0, 1, 12)
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 650.0
-offset_bottom = 110.0
+offset_bottom = 82.0
 theme_override_font_sizes/font_size = 18
 text = "COMPETITIVO 5x5 | AZUL: VOCÊ + 4 ALIADOS  |  VERMELHO: 5 ADVERSÁRIOS\nWASD mover | Shift correr | Ctrl agachar | Mouse mirar | Clique atirar | R recarregar"
 
 [node name="Health" type="Label" parent="HUD"]
 offset_left = 24.0
-offset_top = 118.0
-offset_right = 620.0
-offset_bottom = 198.0
+offset_top = 142.0
+offset_right = 420.0
+offset_bottom = 184.0
 theme_override_font_sizes/font_size = 22
 text = "VIDA  100 / 100"
 
