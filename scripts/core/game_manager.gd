@@ -135,8 +135,18 @@ func _spawn_bots() -> void:
         Vector3(-9, 0, 17)
     ]
     for i in range(spawn_points.size()):
-        var bot := CharacterBody3D.new()
-        bot.name = "Enemy_%02d" % (i + 1)
-        bot.set_script(load("res://scripts/ai/bot_controller.gd"))
-        add_child(bot)
-        bot.global_position = spawn_points[i]
+        _create_bot(spawn_points[i], "Enemy_%02d" % (i + 1))
+
+func _create_bot(spawn_position: Vector3, bot_name: String) -> void:
+    var bot := CharacterBody3D.new()
+    bot.name = bot_name
+    bot.set_script(load("res://scripts/ai/bot_controller.gd"))
+    bot.died.connect(_on_bot_died.bind(spawn_position))
+    add_child(bot)
+    bot.global_position = spawn_position
+
+func _on_bot_died(_bot: Node, spawn_position: Vector3) -> void:
+    # Recoloca o bot após alguns segundos, mantendo o combate ativo.
+    await get_tree().create_timer(5.0).timeout
+    if is_inside_tree():
+        _create_bot(spawn_position, "Enemy_Respawn")
