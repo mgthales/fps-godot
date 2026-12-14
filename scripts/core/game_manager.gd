@@ -7,6 +7,7 @@ var red_score := 0
 var money := 800
 var round_active := false
 var side_swapped := false
+var intermission_pending := false
 var round_timer: Timer
 var score_label: Label
 var economy_label: Label
@@ -80,7 +81,8 @@ func _prepare_round() -> void:
     _update_match_hud()
 
 func _next_round() -> void:
-    if round_number > 1 and blue_score < 13 and red_score < 13:
+    if intermission_pending:
+        intermission_pending = false
         _prepare_round()
     else:
         _start_round()
@@ -110,6 +112,7 @@ func _finish_round(winner: int) -> void:
     if blue_score >= 13 or red_score >= 13 or round_number > 24:
         phase_label.text = "FIM DE PARTIDA\nAZUL %d  :  %d VERMELHO\nENTER para reiniciar" % [blue_score, red_score]
         return
+    intermission_pending = true
     round_timer.start(4.0)
 
 func _on_bot_died(bot: Node) -> void:
